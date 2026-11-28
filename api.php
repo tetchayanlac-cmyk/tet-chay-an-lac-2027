@@ -17,6 +17,7 @@ const PRIV = DATA . '/private';
 const REGS = PRIV . '/dang-ky.json';
 const SAVE_FILES = ['content' => 'content.json', 'news' => 'tin-tuc.json', 'units' => 'don-vi.json'];
 const UPLOAD_DIRS = ['logos' => 'logos', 'news' => 'tin-tuc', 'images' => 'hinh'];
+const FOLDER_PERM = ['logos' => 'don-vi', 'news' => 'tin-tuc', 'images' => 'noi-dung'];
 const NAME_RE = '/^[a-z0-9][a-z0-9-]{0,80}\.(webp|png|jpg)$/';
 const STATUSES = ['moi', 'da-lien-he', 'hoan-tat', 'huy'];
 const JSON_OUT = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT;
@@ -35,12 +36,84 @@ function body(int $max): string {
 function requireMethod(string $m): void {
   if ($_SERVER['REQUEST_METHOD'] !== $m) out(405, ['error' => 'Sai phương thức']);
 }
-function requireAdmin(): void {
+/* ---------- Tài khoản quản trị & phân quyền ----------
+   - Mật khẩu chủ (ADMIN_PASSWORD trong api-config.php): toàn quyền, như trước đây.
+   - Tài khoản phụ: lưu trong data/private/tai-khoan.json (mật khẩu đã băm), mỗi tài khoản có danh sách quyền.
+     Đăng nhập xong nhận mã phiên "t_…" (hết hạn sau 12 giờ không dùng), gửi lại qua header X-Admin-Key. */
+const PERMS = [
+  'dang-ky' => 'Xem & xử lý đăng ký',
+  'don-vi' => 'Đơn vị tham gia',
+  'tin-tuc' => 'Tin tức & thông báo',
+  'noi-dung' => 'Nội dung website',
+  'thu-moi' => 'Tạo thư mời',
+  'tai-khoan' => 'Quản lý tài khoản quản trị',
+];
+const USERS = PRIV . '/tai-khoan.json';
+const SESS = PRIV . '/phien.json';
+const SESSION_TTL = 43200;
+
+function readJson(string $f): array {
+  return is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : [];
+}
+function users(): array { return readJson(USERS); }
+function saveUsers(array $u): void { writeAtomic(USERS, json_encode(array_values($u), JSON_OUT)); }
+function findUser(string $u): ?array {
+  foreach (users() as $x) if ($x['u'] === $u) return $x;
+  return null;
+}
+function publicUser(array $x): array {
+  return ['u' => $x['u'], 'name' => $x['name'], 'perms' => array_values($x['perms']), 'active' => !empty($x['active']), 'created' => $x['created'] ?? ''];
+}
+// Đọc - sửa - ghi file phiên trong khóa file
+function withSessions(callable $fn) {
+  $fp = fopen(SESS, 'c+');
+  if (!$fp) out(500, ['error' => 'Không mở được file phiên']);
+  flock($fp, LOCK_EX);
+  $all = json_decode(stream_get_contents($fp) ?: '{}', true) ?: [];
+  $now = time();
+  foreach ($all as $k => $s) if (($s['exp'] ?? 0) < $now) unset($all[$k]);
+  [$all, $res] = $fn($all);
+  ftruncate($fp, 0); rewind($fp); fwrite($fp, json_encode($all ?: new stdClass())); fflush($fp);
+  flock($fp, LOCK_UN); fclose($fp);
+  return $res;
+}
+function dropSessionsOf(string $u): void {
+  withSessions(function ($all) use ($u) { foreach ($all as $k => $s) if ($s['u'] === $u) unset($all[$k]); return [$all, null]; });
+}
+function deny(): void { usleep(600000); out(401, ['error' => 'Sai mật khẩu hoặc phiên đăng nhập đã hết hạn']); }
+function auth(): array {
   $key = (string)($_SERVER['HTTP_X_ADMIN_KEY'] ?? '');
-  if (ADMIN_PASSWORD === '' || !hash_equals(ADMIN_PASSWORD, $key)) {
-    usleep(600000);
-    out(401, ['error' => 'Sai mật khẩu']);
+  if ($key === '') deny();
+  if (ADMIN_PASSWORD !== '' && hash_equals(ADMIN_PASSWORD, $key)) {
+    return ['u' => '', 'name' => 'Chủ quản trị', 'perms' => array_keys(PERMS), 'owner' => true];
   }
+  if (strncmp($key, 't_', 2) !== 0) deny();
+  $h = hash('sha256', $key);
+  $u = withSessions(function ($all) use ($h) {
+    if (!isset($all[$h])) return [$all, null];
+    $all[$h]['exp'] = time() + SESSION_TTL;
+    return [$all, $all[$h]['u']];
+  });
+  $x = $u ? findUser($u) : null;
+  if (!$x || empty($x['active'])) deny();
+  return ['u' => $x['u'], 'name' => $x['name'], 'perms' => array_values(array_intersect(array_keys(PERMS), $x['perms'])), 'owner' => false];
+}
+function requireAdmin(?string $perm = null): array {
+  $me = auth();
+  if ($perm !== null && !in_array($perm, $me['perms'], true)) {
+    out(403, ['error' => 'Tài khoản của bạn không có quyền "' . (PERMS[$perm] ?? $perm) . '"']);
+  }
+  return $me;
+}
+function loginLimited(string $ip, bool $fail): bool {
+  $file = PRIV . '/login-fail.json';
+  $now = time();
+  $data = readJson($file);
+  foreach ($data as $k => $t) { $data[$k] = array_values(array_filter($t, function ($x) use ($now) { return $x > $now - 900; })); if (!$data[$k]) unset($data[$k]); }
+  $k = hash('sha256', $ip);
+  if ($fail) $data[$k][] = $now;
+  file_put_contents($file, json_encode($data), LOCK_EX);
+  return count($data[$k] ?? []) >= 10;
 }
 function writeAtomic(string $file, string $data): void {
   $tmp = $file . '.tmp' . bin2hex(random_bytes(4));
@@ -130,14 +203,99 @@ switch ($action) {
 
   // ---------- Quản trị ----------
   case 'login':
-    requireAdmin();
+    $in = $_SERVER['REQUEST_METHOD'] === 'POST' ? (json_decode(body(5000), true) ?: []) : [];
+    $user = strtolower(trim((string)($in['username'] ?? '')));
+    if ($user === '') {
+      // Đăng nhập bằng mật khẩu chủ (gửi qua header như trước)
+      $me = requireAdmin();
+      out(200, ['ok' => true, 'me' => $me]);
+    }
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    if (loginLimited($ip, false)) out(429, ['error' => 'Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.']);
+    $x = findUser($user);
+    if (!$x || empty($x['active']) || !password_verify((string)($in['password'] ?? ''), $x['hash'])) {
+      loginLimited($ip, true);
+      usleep(600000);
+      out(401, ['error' => 'Sai tên đăng nhập hoặc mật khẩu']);
+    }
+    $token = 't_' . bin2hex(random_bytes(24));
+    $h = hash('sha256', $token);
+    withSessions(function ($all) use ($h, $user) { $all[$h] = ['u' => $user, 'exp' => time() + SESSION_TTL]; return [$all, null]; });
+    out(200, ['ok' => true, 'token' => $token, 'me' => ['u' => $x['u'], 'name' => $x['name'], 'perms' => array_values(array_intersect(array_keys(PERMS), $x['perms'])), 'owner' => false]]);
+
+  case 'me':
+    out(200, ['ok' => true, 'me' => requireAdmin(), 'permNames' => PERMS]);
+
+  case 'logout':
+    $key = (string)($_SERVER['HTTP_X_ADMIN_KEY'] ?? '');
+    if (strncmp($key, 't_', 2) === 0) {
+      $h = hash('sha256', $key);
+      withSessions(function ($all) use ($h) { unset($all[$h]); return [$all, null]; });
+    }
+    out(200, ['ok' => true]);
+
+  case 'users':
+    requireAdmin('tai-khoan');
+    out(200, ['items' => array_map('publicUser', users()), 'permNames' => PERMS]);
+
+  case 'user-save':
+    requireMethod('POST');
+    $me = requireAdmin('tai-khoan');
+    $in = json_decode(body(5000), true);
+    if (!is_array($in)) out(400, ['error' => 'Dữ liệu không hợp lệ']);
+    $u = strtolower(trim((string)($in['u'] ?? '')));
+    if (!preg_match('/^[a-z0-9._-]{3,32}$/', $u)) out(400, ['error' => 'Tên đăng nhập 3–32 ký tự: chữ thường không dấu, số, dấu chấm, gạch']);
+    $perms = array_values(array_intersect(array_keys(PERMS), (array)($in['perms'] ?? [])));
+    $active = !empty($in['active']);
+    $pass = (string)($in['password'] ?? '');
+    if ($pass !== '' && mb_strlen($pass) < 8) out(400, ['error' => 'Mật khẩu cần ít nhất 8 ký tự']);
+    if ($u === $me['u'] && (!$active || !in_array('tai-khoan', $perms, true))) out(400, ['error' => 'Không thể tự khóa hoặc tự bỏ quyền quản lý tài khoản của chính mình']);
+    $list = users();
+    $idx = null;
+    foreach ($list as $i => $x) if ($x['u'] === $u) $idx = $i;
+    if (!empty($in['isNew']) && $idx !== null) out(400, ['error' => 'Tên đăng nhập đã có người dùng']);
+    if ($idx === null) {
+      if ($pass === '') out(400, ['error' => 'Cần đặt mật khẩu cho tài khoản mới']);
+      $list[] = ['u' => $u, 'name' => '', 'hash' => '', 'perms' => [], 'active' => true, 'created' => date('c')];
+      $idx = count($list) - 1;
+    }
+    $list[$idx]['name'] = mb_substr(trim((string)($in['name'] ?? '')), 0, 80) ?: $u;
+    $list[$idx]['perms'] = $perms;
+    $list[$idx]['active'] = $active;
+    if ($pass !== '') $list[$idx]['hash'] = password_hash($pass, PASSWORD_DEFAULT);
+    saveUsers($list);
+    if ($pass !== '' || !$active) dropSessionsOf($u);
+    out(200, ['ok' => true]);
+
+  case 'user-delete':
+    requireMethod('POST');
+    $me = requireAdmin('tai-khoan');
+    $in = json_decode(body(2000), true) ?: [];
+    $u = (string)($in['u'] ?? '');
+    if ($u === $me['u']) out(400, ['error' => 'Không thể xóa tài khoản đang dùng']);
+    saveUsers(array_filter(users(), function ($x) use ($u) { return $x['u'] !== $u; }));
+    dropSessionsOf($u);
+    out(200, ['ok' => true]);
+
+  case 'change-password':
+    requireMethod('POST');
+    $me = requireAdmin();
+    if (!empty($me['owner'])) out(400, ['error' => 'Mật khẩu chủ đổi bằng lệnh dat-mat-khau.sh trên máy chủ']);
+    $in = json_decode(body(2000), true) ?: [];
+    $x = findUser($me['u']);
+    if (!$x || !password_verify((string)($in['old'] ?? ''), $x['hash'])) out(400, ['error' => 'Mật khẩu hiện tại không đúng']);
+    $new = (string)($in['new'] ?? '');
+    if (mb_strlen($new) < 8) out(400, ['error' => 'Mật khẩu mới cần ít nhất 8 ký tự']);
+    $list = users();
+    foreach ($list as $i => $y) if ($y['u'] === $me['u']) $list[$i]['hash'] = password_hash($new, PASSWORD_DEFAULT);
+    saveUsers($list);
     out(200, ['ok' => true]);
 
   case 'save':
     requireMethod('POST');
-    requireAdmin();
     $key = (string)($_GET['file'] ?? '');
     if (!isset(SAVE_FILES[$key])) out(400, ['error' => 'Không rõ loại dữ liệu']);
+    requireAdmin(['content' => 'noi-dung', 'news' => 'tin-tuc', 'units' => 'don-vi'][$key]);
     $data = json_decode(body(10000000));
     if (json_last_error() !== JSON_ERROR_NONE) out(400, ['error' => 'Dữ liệu JSON lỗi']);
     if ($key === 'content' ? !is_object($data) : !is_array($data)) out(400, ['error' => 'Sai cấu trúc dữ liệu']);
@@ -148,7 +306,7 @@ switch ($action) {
 
   case 'upload':
     requireMethod('POST');
-    requireAdmin();
+    requireAdmin(FOLDER_PERM[(string)($_GET['folder'] ?? '')] ?? 'noi-dung');
     $dir = UPLOAD_DIRS[(string)($_GET['folder'] ?? '')] ?? null;
     $name = (string)($_GET['name'] ?? '');
     if (!$dir || !preg_match(NAME_RE, $name)) out(400, ['error' => 'Tên file không hợp lệ']);
@@ -160,7 +318,7 @@ switch ($action) {
 
   case 'delete-file':
     requireMethod('POST');
-    requireAdmin();
+    requireAdmin(FOLDER_PERM[(string)($_GET['folder'] ?? '')] ?? 'noi-dung');
     $dir = UPLOAD_DIRS[(string)($_GET['folder'] ?? '')] ?? null;
     $name = (string)($_GET['name'] ?? '');
     if (!$dir || !preg_match(NAME_RE, $name)) out(400, ['error' => 'Tên file không hợp lệ']);
@@ -169,7 +327,7 @@ switch ($action) {
 
   case 'thu-moi-nen':
     // Nền thư mời (chưa có tên khách) – chỉ quản trị mới tải được, dùng cho trang thu-moi.html
-    requireAdmin();
+    requireAdmin('thu-moi');
     $f = DATA . '/private/thu-moi-nen.jpg';
     if (!is_file($f)) out(404, ['error' => 'Chưa có nền thư mời trên máy chủ']);
     header_remove('Content-Type');
@@ -180,13 +338,13 @@ switch ($action) {
     exit;
 
   case 'registrations':
-    requireAdmin();
+    requireAdmin('dang-ky');
     $list = is_file(REGS) ? (json_decode((string)file_get_contents(REGS), true) ?: []) : [];
     out(200, ['items' => $list]);
 
   case 'registration-update':
     requireMethod('POST');
-    requireAdmin();
+    requireAdmin('dang-ky');
     $in = json_decode(body(20000), true);
     if (!is_array($in) || empty($in['id'])) out(400, ['error' => 'Thiếu mã đăng ký']);
     $found = withRegs(function ($list) use ($in) {

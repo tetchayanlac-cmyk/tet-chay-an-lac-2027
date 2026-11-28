@@ -84,7 +84,7 @@ input[type=range] { width: 100%; accent-color: var(--leaf); }
 .gate img { width: 64px; margin: 0 auto; }
 .gate h1 { font-size: 24px; text-align: center; }
 .gate p { margin: 0; color: var(--muted); text-align: center; font-size: 14px; }
-input[type=password] { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+input[type=password], .gate input[type=text] { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
 .gate .err { color: #c0392b; font-size: 14px; min-height: 1.2em; text-align: center; }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; }
 .topbar a, .topbar button { color: var(--muted); background: none; border: 0; font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
@@ -94,7 +94,8 @@ input[type=password] { width: 100%; font: inherit; color: var(--ink); background
 <form class="gate" id="gate" hidden>
   <img src="logo-tcal-180.png" alt="">
   <h1>Tạo thư mời</h1>
-  <p>Chỉ dành cho quản trị viên. Đăng nhập bằng mật khẩu trang quản trị website.</p>
+  <p>Chỉ dành cho quản trị viên có quyền "Tạo thư mời". Đăng nhập bằng tài khoản trang quản trị website.</p>
+  <input type="text" id="gateUser" autocomplete="username" placeholder="Tên đăng nhập (để trống nếu dùng mật khẩu chủ)">
   <input type="password" id="gatePw" autocomplete="current-password" placeholder="Mật khẩu quản trị">
   <button type="submit" class="btn primary" id="gateBtn">Đăng nhập</button>
   <div class="err" id="gateErr" role="alert"></div>
@@ -346,7 +347,8 @@ const setKey = (v) => { try { v ? sessionStorage.setItem(KEY, v) : sessionStorag
 function showGate(msg) { $("app").hidden = true; $("gate").hidden = false; $("gateErr").textContent = msg || ""; $("gatePw").focus(); }
 async function unlock(key) {
   const r = await fetch("api.php?action=thu-moi-nen", { headers: { "X-Admin-Key": key }, cache: "no-store" });
-  if (r.status === 401) { setKey(null); throw new Error("Sai mật khẩu quản trị."); }
+  if (r.status === 401) { setKey(null); throw new Error("Sai mật khẩu hoặc phiên đăng nhập đã hết hạn."); }
+  if (r.status === 403) { setKey(null); throw new Error("Tài khoản này không có quyền Tạo thư mời."); }
   if (!r.ok) { let m = "Không tải được nền thư mời (lỗi " + r.status + ")."; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
   const url = URL.createObjectURL(await r.blob());
   await new Promise((res, rej) => { const im = new Image(); im.onload = () => { base = im; res(); }; im.onerror = () => rej(new Error("Ảnh nền bị lỗi.")); im.src = url; });
@@ -355,9 +357,18 @@ async function unlock(key) {
 }
 $("gate").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const pw = $("gatePw").value; if (!pw) return showGate("Hãy nhập mật khẩu.");
+  const pw = $("gatePw").value, user = $("gateUser").value.trim(); if (!pw) return showGate("Hãy nhập mật khẩu.");
   $("gateBtn").disabled = true; $("gateErr").textContent = "";
-  try { await unlock(pw); $("gatePw").value = ""; } catch (err) { showGate(err.message); } finally { $("gateBtn").disabled = false; }
+  try {
+    let key = pw;
+    if (user) {
+      const r = await fetch("api.php?action=login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: user, password: pw }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.token) throw new Error(d.error || "Sai tên đăng nhập hoặc mật khẩu.");
+      key = d.token;
+    }
+    await unlock(key); $("gatePw").value = "";
+  } catch (err) { showGate(err.message); } finally { $("gateBtn").disabled = false; }
 });
 $("logout").addEventListener("click", () => { setKey(null); base = null; location.reload(); });
 const saved = getKey();

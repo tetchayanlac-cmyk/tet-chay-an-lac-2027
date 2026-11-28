@@ -192,3 +192,10 @@ input[type=color] { width: 64px; height: 38px; padding: 2px; border: 1px solid v
 .partner-slot { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; display: grid; gap: 8px; }
 .partner-slot .img-field { margin-top: 0; }
 .partner-slot .img-field img { max-height: 90px; width: auto; background: repeating-conic-gradient(#f2f2ea 0 25%, #fff 0 50%) 0 0 / 14px 14px; }
+
+/* Tài khoản quản trị */
+.acc-perms { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; }
+.acc-perms .chk { font-size: .9rem; }
+.perm-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.perm-tags span { background: #eef3dc; color: #3d5205; border-radius: 99px; padding: 2px 8px; font-size: .78rem; white-space: nowrap; }
+.side-user { color: #fff; font-size: .85rem; font-weight: 600; }
