@@ -77,7 +77,7 @@ input[type=range] { width: 100%; accent-color: var(--leaf); }
 .status { font-size: 13px; color: var(--muted); min-height: 1.4em; }
 
 .result { display: grid; gap: 10px; padding: 14px; border-radius: 10px; background: var(--soft); border: 2px solid var(--leaf); }
-.result b { font-family: var(--font-display); font-weight: 500; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; }
+.result > b { font-family: var(--font-display); font-weight: 500; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; }
 .result ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
 .result img { border-radius: 6px; box-shadow: 0 6px 18px rgba(40, 30, 10, .2); -webkit-touch-callout: default; user-select: auto; }
 .gate { max-width: 380px; margin: 10vh auto; padding: 28px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; display: grid; gap: 14px; }
@@ -88,6 +88,10 @@ input[type=password], .gate input[type=text] { width: 100%; font: inherit; color
 .gate .err { color: #c0392b; font-size: 14px; min-height: 1.2em; text-align: center; }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; }
 .topbar a, .topbar button { color: var(--muted); background: none; border: 0; font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+.save-btns { display: grid; gap: 8px; }
+.save-btns .btn { text-align: center; text-decoration: none; display: block; }
+.inapp { background: #fff4d6; color: #6b4a00; border: 1px solid #f0d58a; border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; font-weight: 600; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -102,6 +106,7 @@ input[type=password], .gate input[type=text] { width: 100%; font: inherit; color
 </form>
 
 <div class="wrap" id="app" hidden>
+  <div class="inapp" id="inapp" hidden>Bạn đang mở trong ứng dụng <b id="inappName"></b>. Trình duyệt trong ứng dụng thường <b>không cho tải ảnh</b>. Bấm nút <b>⋯</b> (góc trên) → <b>Mở bằng trình duyệt</b> (Safari/Chrome), hoặc <button type="button" class="linkbtn" id="copyLink">chép đường link</button> rồi dán vào Safari/Chrome.</div>
   <div class="topbar"><a href="admin.html">← Về trang quản trị</a><button type="button" id="logout">Đăng xuất</button></div>
   <header>
     <span class="eyebrow">Lễ ra mắt · 05/12/2026</span>
@@ -148,13 +153,17 @@ input[type=password], .gate input[type=text] { width: 100%; font: inherit; color
         <input type="text" id="role" maxlength="90" placeholder="Giám đốc Công ty Thực phẩm chay An Nhiên">
       </div>
 
-      <button type="submit" class="btn primary" id="save">Tạo &amp; tải thư mời (JPG)</button>
+      <button type="submit" class="btn primary" id="save">Tạo thư mời (JPG)</button>
       <div class="status" id="status" role="status"></div>
       <div class="result" id="result" hidden>
         <b>Thư mời của bạn đã sẵn sàng</b>
+        <div class="save-btns">
+          <button type="button" class="btn primary" id="shareBtn" hidden>Lưu vào điện thoại / Gửi Zalo</button>
+          <a class="btn" id="dlBtn" download>Tải ảnh xuống (JPG)</a>
+        </div>
         <ol id="saveSteps">
-          <li>Điện thoại: nhấn giữ vào ảnh bên dưới, chọn “Lưu vào Ảnh” hoặc “Tải ảnh xuống”.</li>
-          <li>Máy tính: nhấp chuột phải vào ảnh, chọn “Lưu hình ảnh thành…”.</li>
+          <li>Điện thoại: bấm nút ở trên. iPhone chọn “Lưu hình ảnh”; Android ảnh nằm trong mục Tải xuống/Thư viện. Cách khác: nhấn giữ vào ảnh bên dưới, chọn “Lưu vào Ảnh” hoặc “Tải hình ảnh xuống”.</li>
+          <li>Máy tính: ảnh tự tải về; nếu chưa thấy, bấm “Tải ảnh xuống”, hoặc nhấp chuột phải vào ảnh, chọn “Lưu hình ảnh thành…”.</li>
         </ol>
         <img id="resultImg" alt="Thư mời đã tạo, nhấn giữ hoặc chuột phải để lưu">
       </div>
@@ -310,7 +319,23 @@ preview.addEventListener("wheel", (e) => {
 
 // ----- export -----
 const slug = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
-let downloads = null;
+// Điện thoại: trình duyệt chặn tải tự động sau khi xử lý ảnh, nên hiện nút để người dùng bấm.
+const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+const inApp = (navigator.userAgent.match(/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly|Messenger/i) || [])[0];
+if (inApp) {
+  $("inapp").hidden = false;
+  $("inappName").textContent = /zalo/i.test(inApp) ? "Zalo" : /instagram/i.test(inApp) ? "Instagram" : /tiktok|musical/i.test(inApp) ? "TikTok" : /line/i.test(inApp) ? "LINE" : "Facebook/Messenger";
+  $("copyLink").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); $("copyLink").textContent = "đã chép link"; }
+    catch (e) { prompt("Chép đường link này:", location.href); }
+  });
+}
+let lastFile = null, lastUrl = null;
+$("shareBtn").addEventListener("click", async () => {
+  if (!lastFile) return;
+  try { await navigator.share({ files: [lastFile], title: "Thư mời Tết Chay An Lạc" }); $("status").textContent = "Xong. Nếu chưa thấy ảnh, dùng nút Tải ảnh xuống hoặc nhấn giữ vào ảnh."; }
+  catch (err) { if (err && err.name !== "AbortError") $("status").textContent = "Không mở được bảng chia sẻ. Dùng nút Tải ảnh xuống hoặc nhấn giữ vào ảnh để lưu."; }
+});
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const d = current();
@@ -320,19 +345,20 @@ $("form").addEventListener("submit", async (e) => {
   try {
     const c = document.createElement("canvas"); c.width = 3508; c.height = 2482;
     draw(c.getContext("2d"), 1);
-    const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.93));
+    const blob = await new Promise((res, rej) => c.toBlob((b) => b ? res(b) : rej(new Error("toBlob")), "image/jpeg", 0.92));
+    c.width = c.height = 0; // giải phóng bộ nhớ trên điện thoại
     const filename = "thu-moi-tet-chay-an-lac-" + (slug(d.name) || "khach-moi") + ".jpg";
-    const url = URL.createObjectURL(blob);
-    $("resultImg").src = url; $("result").hidden = false;
-    // the ready-made image is always shown, so anyone can save it by long-press / right-click
-    const showSave = (msg) => { $("status").textContent = msg; $("result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); };
-    if (downloads) {
-      try { const r = await downloads.save({ filename, data: blob }); $("status").textContent = r?.status === "saved" ? "Đã tải " + filename + ". Ảnh cũng nằm bên dưới nếu bạn cần lưu lại." : "Đã gửi thư mời."; }
-      catch (err) { showSave("Lưu thư mời theo hướng dẫn bên dưới."); }
-    } else {
-      const a = document.createElement("a"); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
-      showSave("Nếu chưa thấy tệp tải về, lưu thư mời theo hướng dẫn bên dưới.");
-    }
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(blob);
+    lastFile = new File([blob], filename, { type: "image/jpeg" });
+    $("resultImg").src = lastUrl; $("result").hidden = false;
+    $("dlBtn").href = lastUrl; $("dlBtn").setAttribute("download", filename);
+    const canShare = !!(navigator.canShare && navigator.share && navigator.canShare({ files: [lastFile] }));
+    $("shareBtn").hidden = !(isMobile && canShare);
+    $("dlBtn").className = isMobile && canShare ? "btn" : "btn primary";
+    if (!isMobile) $("dlBtn").click();   // máy tính: tải ngay
+    $("status").textContent = isMobile ? "Thư mời đã tạo xong. Bấm nút bên dưới để lưu vào điện thoại." : "Đã tải " + filename + ". Nếu chưa thấy tệp, bấm Tải ảnh xuống.";
+    $("result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   } catch (err) {
     $("status").textContent = "Không tạo được ảnh. Thử lại, hoặc dùng ảnh chân dung nhỏ hơn.";
   } finally { btn.disabled = false; }
