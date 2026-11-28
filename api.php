@@ -167,6 +167,18 @@ switch ($action) {
     @unlink(DATA . "/$dir/$name");
     out(200, ['ok' => true]);
 
+  case 'thu-moi-nen':
+    // Nền thư mời (chưa có tên khách) – chỉ quản trị mới tải được, dùng cho trang thu-moi.html
+    requireAdmin();
+    $f = DATA . '/private/thu-moi-nen.jpg';
+    if (!is_file($f)) out(404, ['error' => 'Chưa có nền thư mời trên máy chủ']);
+    header_remove('Content-Type');
+    header('Content-Type: image/jpeg');
+    header('Cache-Control: private, no-store');
+    header('Content-Length: ' . filesize($f));
+    readfile($f);
+    exit;
+
   case 'registrations':
     requireAdmin();
     $list = is_file(REGS) ? (json_decode((string)file_get_contents(REGS), true) ?: []) : [];

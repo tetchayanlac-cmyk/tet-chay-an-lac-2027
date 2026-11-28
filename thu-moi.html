@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Tạo thư mời · Quản trị Tết Chay An Lạc</title>
+<link rel="icon" href="logo-tcal-180.png">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<style>
+/* Layout: invitation preview as the hero, a compact form card beside it (stacked on phones) */
+:root {
+  --bg: #f4f2ea;
+  --surface: #ffffff;
+  --ink: #1f2a12;
+  --muted: #5f6a52;
+  --line: #dcdccb;
+  --leaf: #6f8f0e;          /* the event's olive green */
+  --leaf-ink: #ffffff;
+  --clay: #d4693a;          /* the photo ring orange */
+  --soft: #eef2dc;
+  --font-display: "Oswald", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141a0d; --surface: #1d2514; --ink: #eef2e2; --muted: #a9b494; --line: #34402a;
+  --leaf: #9cc23a; --leaf-ink: #142006; --clay: #f08a5a; --soft: #263318; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #141a0d; --surface: #1d2514; --ink: #eef2e2; --muted: #a9b494; --line: #34402a;
+  --leaf: #9cc23a; --leaf-ink: #142006; --clay: #f08a5a; --soft: #263318; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 22px; }
+header { display: grid; gap: 4px; }
+.eyebrow { font-family: var(--font-display); font-weight: 500; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--leaf); }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0; text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+.stage { display: grid; gap: 10px; min-width: 0; }
+.canvas-box { position: relative; border-radius: 8px; overflow: hidden; box-shadow: 0 12px 34px rgba(40, 30, 10, .22); background: var(--soft); aspect-ratio: 3508 / 2482; max-width: 100%; }
+#preview { display: block; width: 100%; height: 100%; touch-action: none; }
+#preview.can-drag { cursor: grab; }
+#preview.dragging { cursor: grabbing; }
+.hint { font-size: 13px; color: var(--muted); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 16px; }
+.field { display: grid; gap: 6px; }
+.label { font-size: 13px; font-weight: 600; color: var(--muted); }
+input[type=text] { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+input[type=text]:focus-visible, button:focus-visible, .chip:focus-within { outline: 2px solid var(--leaf); outline-offset: 2px; }
+input[type=range] { width: 100%; accent-color: var(--leaf); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.chip span { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; font-size: 14px; font-weight: 500; background: var(--surface); }
+.chip input:checked + span { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); }
+
+.photo-row { display: flex; gap: 12px; align-items: center; }
+.thumb { width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--clay); background: var(--soft) center / cover no-repeat; flex: none; }
+.photo-row .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; border-radius: 8px; padding: 9px 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); font-family: var(--font-display); font-weight: 500; font-size: 17px; letter-spacing: .04em; text-transform: uppercase; padding: 12px 16px; width: 100%; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn[disabled] { opacity: .55; cursor: wait; }
+.btn.ghost { border-color: transparent; color: var(--muted); padding-inline: 6px; }
+.zoom[hidden], .result[hidden], [hidden] { display: none !important; }
+.status { font-size: 13px; color: var(--muted); min-height: 1.4em; }
+
+.result { display: grid; gap: 10px; padding: 14px; border-radius: 10px; background: var(--soft); border: 2px solid var(--leaf); }
+.result b { font-family: var(--font-display); font-weight: 500; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; }
+.result ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
+.result img { border-radius: 6px; box-shadow: 0 6px 18px rgba(40, 30, 10, .2); -webkit-touch-callout: default; user-select: auto; }
+.gate { max-width: 380px; margin: 10vh auto; padding: 28px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; display: grid; gap: 14px; }
+.gate img { width: 64px; margin: 0 auto; }
+.gate h1 { font-size: 24px; text-align: center; }
+.gate p { margin: 0; color: var(--muted); text-align: center; font-size: 14px; }
+input[type=password] { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.gate .err { color: #c0392b; font-size: 14px; min-height: 1.2em; text-align: center; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+.topbar a, .topbar button { color: var(--muted); background: none; border: 0; font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<form class="gate" id="gate" hidden>
+  <img src="logo-tcal-180.png" alt="">
+  <h1>Tạo thư mời</h1>
+  <p>Chỉ dành cho quản trị viên. Đăng nhập bằng mật khẩu trang quản trị website.</p>
+  <input type="password" id="gatePw" autocomplete="current-password" placeholder="Mật khẩu quản trị">
+  <button type="submit" class="btn primary" id="gateBtn">Đăng nhập</button>
+  <div class="err" id="gateErr" role="alert"></div>
+</form>
+
+<div class="wrap" id="app" hidden>
+  <div class="topbar"><a href="admin.html">← Về trang quản trị</a><button type="button" id="logout">Đăng xuất</button></div>
+  <header>
+    <span class="eyebrow">Lễ ra mắt · 05/12/2026</span>
+    <h1>Tạo thư mời Tết Chay An Lạc</h1>
+    <p>Thêm ảnh, chọn danh xưng, điền họ tên và chức vụ. Bản xem trước cập nhật ngay khi bạn gõ. Tệp tải về là khổ A4 ngang, đủ nét để in.</p>
+  </header>
+
+  <div class="grid">
+    <section class="stage" aria-label="Xem trước thư mời">
+      <div class="canvas-box"><canvas id="preview" width="1754" height="1241" aria-label="Thư mời xem trước"></canvas></div>
+      <div class="hint" id="hint">Ví dụ: “Ông Nguyễn Văn An, Giám đốc Công ty Thực phẩm chay An Nhiên”. Điền thông tin của bạn để thay.</div>
+    </section>
+
+    <form class="card" id="form" autocomplete="off">
+      <div class="field">
+        <span class="label">Ảnh chân dung</span>
+        <div class="photo-row">
+          <div class="thumb" id="thumb" aria-hidden="true"></div>
+          <div class="btns">
+            <button type="button" class="btn" id="pick">Chọn ảnh</button>
+            <button type="button" class="btn ghost" id="clearPhoto" hidden>Bỏ ảnh</button>
+          </div>
+          <input type="file" id="file" accept="image/*" hidden>
+        </div>
+        <div class="zoom field" id="zoomBox" hidden>
+          <label class="label" for="zoom">Phóng to ảnh (kéo ảnh trên thư mời để căn chỉnh)</label>
+          <input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
+        </div>
+      </div>
+
+      <fieldset class="field" style="border:0;padding:0;margin:0">
+        <legend class="label" style="margin-bottom:6px">Danh xưng</legend>
+        <div class="chips" id="titles"></div>
+        <input type="text" id="titleOther" placeholder="Danh xưng khác, ví dụ: Ni sư, PGS.TS" hidden>
+      </fieldset>
+
+      <div class="field">
+        <label class="label" for="name">Họ và tên</label>
+        <input type="text" id="name" maxlength="60" placeholder="Nguyễn Văn An">
+      </div>
+
+      <div class="field">
+        <label class="label" for="role">Chức vụ, đơn vị (không bắt buộc)</label>
+        <input type="text" id="role" maxlength="90" placeholder="Giám đốc Công ty Thực phẩm chay An Nhiên">
+      </div>
+
+      <button type="submit" class="btn primary" id="save">Tạo &amp; tải thư mời (JPG)</button>
+      <div class="status" id="status" role="status"></div>
+      <div class="result" id="result" hidden>
+        <b>Thư mời của bạn đã sẵn sàng</b>
+        <ol id="saveSteps">
+          <li>Điện thoại: nhấn giữ vào ảnh bên dưới, chọn “Lưu vào Ảnh” hoặc “Tải ảnh xuống”.</li>
+          <li>Máy tính: nhấp chuột phải vào ảnh, chọn “Lưu hình ảnh thành…”.</li>
+        </ol>
+        <img id="resultImg" alt="Thư mời đã tạo, nhấn giữ hoặc chuột phải để lưu">
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+// ----- geometry of the invitation (design units: 2000 × 1415, image is 1.754× that) -----
+const K = 3508 / 2000;
+const CIRCLE = { x: 1630, y: 735, r: 223, ring: 12, ringColor: "#d4693a" };
+const NAME = { x: 1630, y: 1078, maxW: 640, size: 56, min: 34 };
+const ROLE = { x: 1630, y: 1140, maxW: 640, size: 30, min: 22, color: "#f3ffd9" };
+const EXAMPLE = { title: "Ông", name: "Nguyễn Văn An", role: "Giám đốc Công ty Thực phẩm chay An Nhiên" };
+const TITLES = ["Ông", "Bà", "Thầy", "Sư thầy", "Đại đức", "Thượng tọa", "Anh", "Chị", "Mr.", "Ms.", "Mrs.", "Khác"];
+
+const $ = (id) => document.getElementById(id);
+const preview = $("preview"), pctx = preview.getContext("2d");
+const state = { photo: null, zoom: 1, panX: 0, panY: 0, touched: false };
+let base = null, fontsReady = false;
+
+// ----- form -----
+$("titles").append(...TITLES.map((t, i) => {
+  const lab = document.createElement("label"); lab.className = "chip";
+  const inp = document.createElement("input"); inp.type = "radio"; inp.name = "title"; inp.value = t; inp.id = "title-" + i;
+  if (t === EXAMPLE.title) inp.checked = true;
+  const sp = document.createElement("span"); sp.textContent = t;
+  lab.append(inp, sp); return lab;
+}));
+const titleValue = () => {
+  const v = document.querySelector('input[name="title"]:checked')?.value || "";
+  return v === "Khác" ? $("titleOther").value.trim() : v;
+};
+function current() {
+  const name = $("name").value.trim(), role = $("role").value.trim();
+  if (!state.touched && !name && !role && !state.photo) return { ...EXAMPLE, example: true };
+  return { title: titleValue(), name, role, example: false };
+}
+$("form").addEventListener("input", (e) => {
+  if (e.target.name === "title") $("titleOther").hidden = e.target.value !== "Khác";
+  state.touched = true;
+  $("hint").textContent = "Kéo ảnh trên thư mời để căn mặt vào giữa khung tròn.";
+  schedule();
+});
+
+// ----- drawing -----
+function fitText(ctx, text, maxW, size, min, weight) {
+  let s = size;
+  do { ctx.font = `${weight} ${s * K}px Oswald, "Arial Narrow", sans-serif`; if (ctx.measureText(text).width <= maxW * K) return s; s -= 1; } while (s > min);
+  return s;
+}
+function wrapTwo(ctx, text, maxW) {
+  const words = text.split(/\s+/); let a = "", i = 0;
+  for (; i < words.length; i++) { const t = a ? a + " " + words[i] : words[i]; if (ctx.measureText(t).width > maxW * K && a) break; a = t; }
+  return [a, words.slice(i).join(" ")].filter(Boolean);
+}
+function draw(ctx, scale) {
+  const W = 3508 * scale, H = 2482 * scale;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  if (!base) return;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);          // from here on: image pixels (3508 × 2482)
+  ctx.drawImage(base, 0, 0, 3508, 2482);
+  const cx = CIRCLE.x * K, cy = CIRCLE.y * K, r = CIRCLE.r * K;
+  if (state.photo) {
+    const p = state.photo, cover = (2 * r) / Math.min(p.width, p.height), s = cover * state.zoom;
+    const w = p.width * s, h = p.height * s;
+    clampPan(w, h, r);
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r + 2 * K, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(p, cx - w / 2 + state.panX, cy - h / 2 + state.panY, w, h);
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, r + (CIRCLE.ring / 2) * K, 0, Math.PI * 2);   // repaint the orange ring over the seam
+    ctx.lineWidth = CIRCLE.ring * K; ctx.strokeStyle = CIRCLE.ringColor; ctx.stroke();
+  }
+  const d = current();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.shadowColor = "rgba(70, 35, 10, .45)"; ctx.shadowBlur = 10 * K; ctx.shadowOffsetY = 2 * K;
+  const line = [d.title, d.name].filter(Boolean).join(" ").toUpperCase();
+  if (line) {
+    fitText(ctx, line, NAME.maxW, NAME.size, NAME.min, 600);
+    ctx.fillStyle = "#ffffff"; ctx.fillText(line, NAME.x * K, NAME.y * K);
+  }
+  if (d.role) {
+    const role = d.role.toUpperCase();
+    let s = fitText(ctx, role, ROLE.maxW, ROLE.size, ROLE.min, 500);
+    ctx.fillStyle = ROLE.color;
+    if (s <= ROLE.min) {                                  // too long for one line: two lines
+      ctx.font = `500 ${26 * K}px Oswald, "Arial Narrow", sans-serif`;
+      const lines = wrapTwo(ctx, role, ROLE.maxW);
+      lines.forEach((l, i) => ctx.fillText(l, ROLE.x * K, (ROLE.y - 16 + i * 34) * K, ROLE.maxW * K));
+    } else ctx.fillText(role, ROLE.x * K, ROLE.y * K);
+  }
+  ctx.shadowColor = "transparent";
+}
+function clampPan(w, h, r) {
+  const mx = Math.max(0, w / 2 - r), my = Math.max(0, h / 2 - r);
+  state.panX = Math.min(mx, Math.max(-mx, state.panX));
+  state.panY = Math.min(my, Math.max(-my, state.panY));
+}
+let raf = 0;
+function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(pctx, preview.width / 3508); }); }
+
+// ----- photo -----
+$("pick").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) loadPhoto(f); e.target.value = ""; });
+$("clearPhoto").addEventListener("click", () => { state.photo = null; $("thumb").style.backgroundImage = ""; $("clearPhoto").hidden = true; $("zoomBox").hidden = true; preview.classList.remove("can-drag"); schedule(); });
+$("zoom").addEventListener("input", (e) => { state.zoom = +e.target.value; schedule(); });
+const box = document.querySelector(".canvas-box");
+box.addEventListener("dragover", (e) => e.preventDefault());
+box.addEventListener("drop", (e) => { e.preventDefault(); const f = [...e.dataTransfer.files].find((x) => x.type.startsWith("image/")); if (f) loadPhoto(f); });
+document.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith("image/")); if (f) loadPhoto(f); });
+function loadPhoto(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    state.photo = img; state.zoom = 1; state.panX = 0; state.panY = 0; state.touched = true;
+    $("zoom").value = 1; $("zoomBox").hidden = false; $("clearPhoto").hidden = false;
+    $("thumb").style.backgroundImage = `url("${url}")`;
+    preview.classList.add("can-drag");
+    $("hint").textContent = "Kéo ảnh trên thư mời để căn mặt vào giữa khung tròn. Dùng thanh trượt để phóng to.";
+    schedule();
+  };
+  img.onerror = () => { $("status").textContent = "Không mở được ảnh này. Hãy chọn ảnh JPG hoặc PNG."; };
+  img.src = url;
+}
+// drag the photo inside the circle
+let drag = null;
+preview.addEventListener("pointerdown", (e) => {
+  if (!state.photo) return;
+  const rect = preview.getBoundingClientRect(), k = 3508 / rect.width;
+  const x = (e.clientX - rect.left) * k, y = (e.clientY - rect.top) * k;
+  if (Math.hypot(x - CIRCLE.x * K, y - CIRCLE.y * K) > CIRCLE.r * K * 1.15) return;
+  drag = { x: e.clientX, y: e.clientY, px: state.panX, py: state.panY, k };
+  preview.setPointerCapture(e.pointerId); preview.classList.add("dragging");
+});
+preview.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  state.panX = drag.px + (e.clientX - drag.x) * drag.k;
+  state.panY = drag.py + (e.clientY - drag.y) * drag.k;
+  schedule();
+});
+const endDrag = () => { drag = null; preview.classList.remove("dragging"); };
+preview.addEventListener("pointerup", endDrag);
+preview.addEventListener("pointercancel", endDrag);
+preview.addEventListener("wheel", (e) => {
+  if (!state.photo) return;
+  e.preventDefault();
+  state.zoom = Math.min(3, Math.max(1, state.zoom * (e.deltaY < 0 ? 1.06 : 1 / 1.06)));
+  $("zoom").value = state.zoom; schedule();
+}, { passive: false });
+
+// ----- export -----
+const slug = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
+let downloads = null;
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const d = current();
+  if (d.example) { $("status").textContent = "Hãy điền họ tên của bạn trước khi tải."; $("name").focus(); return; }
+  if (!d.name) { $("status").textContent = "Hãy điền họ và tên."; $("name").focus(); return; }
+  const btn = $("save"); btn.disabled = true; $("status").textContent = "Đang tạo thư mời khổ in…";
+  try {
+    const c = document.createElement("canvas"); c.width = 3508; c.height = 2482;
+    draw(c.getContext("2d"), 1);
+    const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.93));
+    const filename = "thu-moi-tet-chay-an-lac-" + (slug(d.name) || "khach-moi") + ".jpg";
+    const url = URL.createObjectURL(blob);
+    $("resultImg").src = url; $("result").hidden = false;
+    // the ready-made image is always shown, so anyone can save it by long-press / right-click
+    const showSave = (msg) => { $("status").textContent = msg; $("result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); };
+    if (downloads) {
+      try { const r = await downloads.save({ filename, data: blob }); $("status").textContent = r?.status === "saved" ? "Đã tải " + filename + ". Ảnh cũng nằm bên dưới nếu bạn cần lưu lại." : "Đã gửi thư mời."; }
+      catch (err) { showSave("Lưu thư mời theo hướng dẫn bên dưới."); }
+    } else {
+      const a = document.createElement("a"); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
+      showSave("Nếu chưa thấy tệp tải về, lưu thư mời theo hướng dẫn bên dưới.");
+    }
+  } catch (err) {
+    $("status").textContent = "Không tạo được ảnh. Thử lại, hoặc dùng ảnh chân dung nhỏ hơn.";
+  } finally { btn.disabled = false; }
+});
+
+// ----- boot -----
+Promise.all([document.fonts.load('600 56px Oswald', 'ÔNG ẠẶỄ'), document.fonts.load('500 30px Oswald', 'ÔNG ẠẶỄ')]).catch(() => {}).finally(() => { fontsReady = true; schedule(); });
+// Nền thư mời chỉ tải được khi có mật khẩu quản trị (dùng chung phiên với admin.html)
+const KEY = "ak";
+const getKey = () => { try { return sessionStorage.getItem(KEY); } catch (e) { return null; } };
+const setKey = (v) => { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch (e) {} };
+function showGate(msg) { $("app").hidden = true; $("gate").hidden = false; $("gateErr").textContent = msg || ""; $("gatePw").focus(); }
+async function unlock(key) {
+  const r = await fetch("api.php?action=thu-moi-nen", { headers: { "X-Admin-Key": key }, cache: "no-store" });
+  if (r.status === 401) { setKey(null); throw new Error("Sai mật khẩu quản trị."); }
+  if (!r.ok) { let m = "Không tải được nền thư mời (lỗi " + r.status + ")."; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
+  const url = URL.createObjectURL(await r.blob());
+  await new Promise((res, rej) => { const im = new Image(); im.onload = () => { base = im; res(); }; im.onerror = () => rej(new Error("Ảnh nền bị lỗi.")); im.src = url; });
+  setKey(key);
+  $("gate").hidden = true; $("app").hidden = false; schedule();
+}
+$("gate").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const pw = $("gatePw").value; if (!pw) return showGate("Hãy nhập mật khẩu.");
+  $("gateBtn").disabled = true; $("gateErr").textContent = "";
+  try { await unlock(pw); $("gatePw").value = ""; } catch (err) { showGate(err.message); } finally { $("gateBtn").disabled = false; }
+});
+$("logout").addEventListener("click", () => { setKey(null); base = null; location.reload(); });
+const saved = getKey();
+if (saved) unlock(saved).catch((err) => showGate(err.message)); else showGate();
+})();
+</script>
+
+</body>
+</html>
