@@ -38,7 +38,12 @@
 
     // Liên hệ
     var lh = c.lienHe || {}, items = [];
-    if (lh.hotline) items.push('<li><b>Hotline:</b> <a href="' + esc(telHref(lh.hotline)) + '">' + esc(lh.hotline) + '</a></li>');
+    if (lh.hotline) items.push('<li><b>Điện thoại:</b> <a href="' + esc(telHref(lh.hotline)) + '">' + esc(lh.hotline) + '</a></li>');
+    if (lh.whatsapp) {
+      var wa = String(lh.whatsapp).replace(/[^0-9]/g, '').replace(/^0/, '84');
+      items.push('<li><b>WhatsApp:</b> <a href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">' + esc(lh.whatsapp) + '</a></li>');
+    }
+    if (safeUrl(lh.messenger)) items.push('<li><b>Messenger:</b> <a href="' + esc(safeUrl(lh.messenger)) + '" target="_blank" rel="noopener">Nhắn tin Tết Chay An Lạc</a></li>');
     if (lh.email) items.push('<li><b>Email:</b> <a href="mailto:' + esc(lh.email) + '">' + esc(lh.email) + '</a></li>');
     if (safeUrl(lh.fanpage)) {
       var pageLabel = /facebook\.com/i.test(lh.fanpage) ? 'Tết Chay An Lạc trên Facebook' : lh.fanpage.replace(/^https?:\/\/(www\.)?/, '');
@@ -48,8 +53,23 @@
       var z = /^https?:/i.test(lh.zalo) ? lh.zalo : 'https://zalo.me/' + String(lh.zalo).replace(/[^0-9]/g, '');
       items.push('<li><b>Zalo:</b> <a href="' + esc(z) + '" target="_blank" rel="noopener">' + esc(lh.zalo) + '</a></li>');
     }
-    if (lh.diaChi) items.push('<li><b>Địa chỉ:</b> ' + esc(lh.diaChi) + '</li>');
+    if (lh.diaChiGiaoDich) items.push('<li><b>Địa chỉ giao dịch:</b> ' + esc(lh.diaChiGiaoDich) + '</li>');
+    if (lh.diaChi) items.push('<li><b>' + (lh.diaChiGiaoDich ? 'Địa điểm sự kiện' : 'Địa chỉ') + ':</b> ' + esc(lh.diaChi) + '</li>');
     if (items.length && $('#contact-list')) $('#contact-list').innerHTML = items.join('');
+
+    // Các kênh mạng xã hội (bỏ qua link về chính website này)
+    var socials = list(lh.mangXaHoi).filter(function (s) {
+      var u = safeUrl(s.url);
+      return s.ten && u && !/^https?:\/\/(www\.)?tetchayanlac\.com\/?$/i.test(u);
+    });
+    var socialHtml = socials.map(function (s) {
+      return '<a class="social" href="' + esc(safeUrl(s.url)) + '" target="_blank" rel="noopener"' + (s.ghiChu ? ' title="' + esc(s.ghiChu) + '"' : '') + '>' +
+        '<b>' + esc(s.ten) + '</b>' + (s.ghiChu ? '<small>' + esc(s.ghiChu) + '</small>' : '') + '</a>';
+    }).join('');
+    ['#social-links', '#footer-social'].forEach(function (sel) {
+      var box = $(sel);
+      if (box && socials.length) { box.innerHTML = (sel === '#social-links' ? '<p class="social-title">Theo dõi Tết Chay An Lạc</p>' : '') + '<div class="social-row">' + socialHtml + '</div>'; box.hidden = false; }
+    });
 
     // Thông báo đầu trang
     var tb = c.thongBao || {}, bar = $('#announce');

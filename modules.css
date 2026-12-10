@@ -301,3 +301,16 @@ a.partner:hover { transform: translateY(-3px); border-color: var(--primary); }
   .partner-logo img { max-height: 84px; }
   .partner { padding: 12px 10px; }
 }
+
+/* Kênh mạng xã hội */
+.socials { margin-top: 22px; }
+.social-title { font-weight: 600; margin: 0 0 10px; }
+.social-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.social { display: inline-flex; flex-direction: column; justify-content: center; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35); color: #fff; text-decoration: none; line-height: 1.2; transition: background .2s; }
+.social:hover { background: rgba(255,255,255,.26); }
+.social b { font-weight: 600; font-size: .92rem; }
+.social small { font-size: .72rem; opacity: .85; }
+.section-warm .social { color: #fff; }
+.footer-social { margin-top: 12px; }
+.footer-social .social { padding: 6px 12px; background: rgba(255,255,255,.08); border-color: rgba(255,207,148,.45); color: #ffcf94; }
+.footer-social .social small { display: none; }

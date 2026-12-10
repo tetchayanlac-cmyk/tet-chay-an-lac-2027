@@ -30,6 +30,7 @@
     taiTro: { tongThe: [], chuyenDe: [] }
   };
   var TEMPLATES = {
+    social: function () { return { ten: '', url: '', ghiChu: '' }; },
     day: function () { return { tab: '', nhan: '', tieuDe: '', muc: [] }; },
     item: function () { return { gio: '', ten: '', moTa: '', noiBat: false }; },
     tier: function () { return { ten: '', gia: '', nhan: '', kieu: 'green', quyenLoi: [] }; },
@@ -683,6 +684,8 @@
     var c = S.content;
     ['hero', 'gioiThieu', 'toChuc', 'tongQuan', 'banDo', 'soDo', 'hoatDong', 'tieuChi', 'cacKy', 'doiTac'].forEach(function (k) { if (!c[k] || typeof c[k] !== 'object') c[k] = {}; });
     if (!Array.isArray(c.doiTac.nhom)) c.doiTac.nhom = [];
+    if (!c.lienHe || typeof c.lienHe !== 'object') c.lienHe = {};
+    if (!Array.isArray(c.lienHe.mangXaHoi)) c.lienHe.mangXaHoi = [];
     ['phanKhu', 'sanKhau', 'mucTuyChinh', 'lichTrinh'].forEach(function (k) { if (!Array.isArray(c[k])) c[k] = []; });
   }
 
@@ -761,9 +764,13 @@
         ['Link của nút (không bắt buộc)', 'lienKet', { ph: 'https://… hoặc #dang-ky' }], ['Tạm ẩn mục này', 'an', { type: 'bool' }]], '+ Thêm mục mới', function (m) { return (m.an ? '(ẩn) ' : '') + (m.tieuDe || 'Mục mới'); })]);
     parts.push(['lien-he', 'Liên hệ, đăng ký, thông báo', 'Hotline, email, fanpage; đóng/mở form; thông báo đầu trang',
       '<div class="grid">' +
-      fld('Hotline', 'lienHe.hotline', { ph: '09xx xxx xxx' }) + fld('Email', 'lienHe.email') +
+      fld('Điện thoại / Hotline', 'lienHe.hotline', { ph: '09xx xxx xxx' }) + fld('Email', 'lienHe.email') +
       fld('Fanpage Facebook', 'lienHe.fanpage', { ph: 'https://facebook.com/…' }) + fld('Zalo (số hoặc link)', 'lienHe.zalo') +
-      fld('Địa chỉ', 'lienHe.diaChi') + '</div>' +
+      fld('WhatsApp (số điện thoại)', 'lienHe.whatsapp', { ph: '+84 90 …' }) + fld('Messenger (link)', 'lienHe.messenger', { ph: 'https://m.me/…' }) +
+      fld('Địa chỉ giao dịch', 'lienHe.diaChiGiaoDich') + fld('Địa điểm sự kiện', 'lienHe.diaChi') + '</div>' +
+      '<h4>Các kênh mạng xã hội</h4><p class="hint">Hiện thành hàng nút ở mục Liên hệ và chân trang. Ghi chú (không bắt buộc) hiện nhỏ dưới tên, ví dụ “Nhận lịch hoạt động”.</p>' +
+      listEditor('lienHe.mangXaHoi', 'social', [['Tên kênh', 'ten', { ph: 'Facebook' }], ['Đường link', 'url', { ph: 'https://…' }], ['Ghi chú', 'ghiChu']],
+        '+ Thêm kênh', function (s) { return s.ten || 'Kênh mới'; }) +
       fld('Mở nhận đăng ký trên website', 'dangKyMo', { type: 'bool' }) +
       '<h4>Thông báo trên đầu website</h4><div class="grid">' + fld('Hiện thông báo', 'thongBao.bat', { type: 'bool' }) +
       fld('Kiểu', 'thongBao.kieu', { options: [['info', 'Thông tin (màu xanh)'], ['khan', 'Khẩn (màu cam)']] }) +
