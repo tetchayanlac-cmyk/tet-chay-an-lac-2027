@@ -15,6 +15,7 @@ header('X-Content-Type-Options: nosniff');
 const DATA = __DIR__ . '/data';
 const PRIV = DATA . '/private';
 const REGS = PRIV . '/dang-ky.json';
+const CHECKINS = PRIV . '/checkin.json';
 const SAVE_FILES = ['content' => 'content.json', 'news' => 'tin-tuc.json', 'units' => 'don-vi.json'];
 const UPLOAD_DIRS = ['logos' => 'logos', 'news' => 'tin-tuc', 'images' => 'hinh'];
 const FOLDER_PERM = ['logos' => 'don-vi', 'news' => 'tin-tuc', 'images' => 'noi-dung'];
@@ -46,6 +47,7 @@ const PERMS = [
   'tin-tuc' => 'Tin tức & thông báo',
   'noi-dung' => 'Nội dung website',
   'thu-moi' => 'Tạo thư mời',
+  'checkin' => 'Check-in & quay số trúng thưởng',
   'tai-khoan' => 'Quản lý tài khoản quản trị',
 ];
 const USERS = PRIV . '/tai-khoan.json';
@@ -132,8 +134,9 @@ function backup(string $file, string $key): void {
   foreach (array_slice($all, 50) as $old) @unlink($old);
 }
 // Đọc - sửa - ghi danh sách đăng ký trong một khóa file để không mất đăng ký mới.
-function withRegs(callable $fn) {
-  $fp = fopen(REGS, 'c+');
+function withRegs(callable $fn) { return withFile(REGS, $fn); }
+function withFile(string $file, callable $fn) {
+  $fp = fopen($file, 'c+');
   if (!$fp) out(500, ['error' => 'Không mở được file đăng ký']);
   flock($fp, LOCK_EX);
   $list = json_decode(stream_get_contents($fp) ?: '[]', true);
@@ -149,7 +152,7 @@ function withRegs(callable $fn) {
   fclose($fp);
   return $result;
 }
-function rateLimited(string $ip): bool {
+function rateLimited(string $ip, int $max = 5): bool {
   $file = PRIV . '/rate.json';
   $now = time();
   $data = is_file($file) ? (json_decode((string)file_get_contents($file), true) ?: []) : [];
@@ -158,7 +161,7 @@ function rateLimited(string $ip): bool {
     if (!$data[$k]) unset($data[$k]);
   }
   $key = hash('sha256', $ip);
-  $hit = count($data[$key] ?? []) >= 5;
+  $hit = count($data[$key] ?? []) >= $max;
   if (!$hit) $data[$key][] = $now;
   file_put_contents($file, json_encode($data), LOCK_EX);
   return $hit;
@@ -358,6 +361,81 @@ switch ($action) {
       return [null, false];
     });
     if (!$found) out(404, ['error' => 'Không tìm thấy đăng ký']);
+    out(200, ['ok' => true]);
+
+  // ---------- Check-in nhận số may mắn (công khai) ----------
+  case 'checkin':
+    requireMethod('POST');
+    $in = json_decode(body(5000), true);
+    if (!is_array($in)) out(400, ['error' => 'Dữ liệu không hợp lệ']);
+    if (!empty($in['website'])) out(200, ['ok' => true, 'so' => 0]); // bẫy bot
+    $content = json_decode((string)@file_get_contents(DATA . '/content.json'), true) ?: [];
+    if (($content['checkIn']['mo'] ?? true) === false) out(403, ['error' => 'Chương trình check-in hiện đang tạm đóng']);
+    $ten = mb_substr(trim((string)($in['ten'] ?? '')), 0, 80);
+    $sdt = preg_replace('/[^0-9]/', '', (string)($in['sdt'] ?? ''));
+    if (strpos($sdt, '84') === 0 && strlen($sdt) === 11) $sdt = '0' . substr($sdt, 2);
+    $link = mb_substr(trim((string)($in['link'] ?? '')), 0, 300);
+    if ($link !== '' && !preg_match('#^https?://#i', $link)) $link = '';
+    if ($ten === '') out(400, ['error' => 'Vui lòng nhập họ tên']);
+    if (!preg_match('/^0[0-9]{9}$/', $sdt)) out(400, ['error' => 'Số điện thoại chưa đúng (10 số, ví dụ 0903404504)']);
+    $ngay = date('Y-m-d');
+    // Chống phá: một địa chỉ mạng lấy tối đa 40 số mới / 10 phút (wifi sự kiện có thể dùng chung địa chỉ)
+    if (rateLimited('checkin:' . (string)($_SERVER['REMOTE_ADDR'] ?? ''), 40)) out(429, ['error' => 'Có quá nhiều lượt đăng ký từ mạng này, vui lòng thử lại sau ít phút']);
+    $res = withFile(CHECKINS, function ($list) use ($ten, $sdt, $link, $ngay) {
+      foreach ($list as $c) {
+        if ($c['ngay'] === $ngay && $c['sdt'] === $sdt) return [null, ['so' => $c['so'], 'ngay' => $ngay, 'ten' => $c['ten'], 'cu' => true]];
+      }
+      $so = 1;
+      foreach ($list as $c) if ($c['ngay'] === $ngay && $c['so'] >= $so) $so = $c['so'] + 1;
+      $list[] = ['id' => bin2hex(random_bytes(6)), 'ngay' => $ngay, 'so' => $so, 'ten' => $ten, 'sdt' => $sdt, 'link' => $link,
+        'thoiGian' => date('c'), 'trung' => null, 'daNhan' => false];
+      return [$list, ['so' => $so, 'ngay' => $ngay, 'ten' => $ten, 'cu' => false]];
+    });
+    out(200, ['ok' => true] + $res);
+
+  // ---------- Check-in: quản trị ----------
+  case 'checkins':
+    requireAdmin('checkin');
+    $all = readJson(CHECKINS);
+    $days = [];
+    foreach ($all as $c) $days[$c['ngay']] = ($days[$c['ngay']] ?? 0) + 1;
+    ksort($days);
+    $ngay = (string)($_GET['ngay'] ?? date('Y-m-d'));
+    out(200, ['ngay' => $ngay, 'homNay' => date('Y-m-d'), 'days' => $days,
+      'items' => array_values(array_filter($all, function ($c) use ($ngay) { return $c['ngay'] === $ngay; }))]);
+
+  case 'checkin-draw':
+    requireMethod('POST');
+    $me = requireAdmin('checkin');
+    $in = json_decode(body(2000), true) ?: [];
+    $ngay = (string)($in['ngay'] ?? date('Y-m-d'));
+    $giai = mb_substr(trim((string)($in['giai'] ?? '')), 0, 80) ?: 'Giải may mắn';
+    $win = withFile(CHECKINS, function ($list) use ($ngay, $giai, $me) {
+      $pool = [];
+      foreach ($list as $i => $c) if ($c['ngay'] === $ngay && empty($c['trung'])) $pool[] = $i;
+      if (!$pool) return [null, null];
+      $i = $pool[random_int(0, count($pool) - 1)];
+      $list[$i]['trung'] = ['giai' => $giai, 'luc' => date('c'), 'boi' => $me['name']];
+      return [$list, $list[$i] + ['conLai' => count($pool) - 1]];
+    });
+    if (!$win) out(400, ['error' => 'Không còn số nào để quay trong ngày này']);
+    out(200, ['ok' => true, 'winner' => $win]);
+
+  case 'checkin-update':
+    requireMethod('POST');
+    requireAdmin('checkin');
+    $in = json_decode(body(2000), true) ?: [];
+    $found = withFile(CHECKINS, function ($list) use ($in) {
+      foreach ($list as $i => $c) {
+        if ($c['id'] !== ($in['id'] ?? '')) continue;
+        if (array_key_exists('daNhan', $in)) $list[$i]['daNhan'] = (bool)$in['daNhan'];
+        if (!empty($in['huyTrung'])) { $list[$i]['trung'] = null; $list[$i]['daNhan'] = false; }
+        if (!empty($in['xoa'])) unset($list[$i]);
+        return [$list, true];
+      }
+      return [null, false];
+    });
+    if (!$found) out(404, ['error' => 'Không tìm thấy lượt check-in']);
     out(200, ['ok' => true]);
 
   default:

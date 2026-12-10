@@ -164,7 +164,7 @@
     }).catch(function (err) { $('#login-msg').textContent = err.message; });
   });
   function can(p) { return !!(S.me && S.me.perms && S.me.perms.indexOf(p) >= 0); }
-  var VIEW_PERM = { 'tong-quan': 'dang-ky', 'dang-ky': 'dang-ky', 'don-vi': 'don-vi', 'tin-tuc': 'tin-tuc', 'noi-dung': 'noi-dung', 'tai-khoan': 'tai-khoan' };
+  var VIEW_PERM = { 'tong-quan': 'dang-ky', 'dang-ky': 'dang-ky', 'don-vi': 'don-vi', 'tin-tuc': 'tin-tuc', 'noi-dung': 'noi-dung', 'checkin': 'checkin', 'tai-khoan': 'tai-khoan' };
   function applyPerms() {
     var first = null;
     $$('#side-nav button[data-view]').forEach(function (b) {
@@ -209,6 +209,96 @@
       if (can('dang-ky')) loadRegs();
     });
   }
+
+  // ---------- Check-in & quay số ----------
+  var CI = { ngay: null, items: [], days: {}, rolling: false };
+  function pad3(n) { return ('00' + n).slice(-3); }
+  function dayLabel(d) { var p = String(d).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function loadCheckins(day) {
+    return api('checkins', { query: day ? { ngay: day } : {} }).then(function (d) {
+      CI.ngay = d.ngay; CI.items = d.items || []; CI.days = d.days || {};
+      var days = Object.keys(CI.days); if (days.indexOf(d.homNay) < 0) days.push(d.homNay); if (days.indexOf(d.ngay) < 0) days.push(d.ngay);
+      days.sort();
+      $('#ci-day').innerHTML = days.map(function (x) {
+        return '<option value="' + esc(x) + '"' + (x === d.ngay ? ' selected' : '') + '>Ngày ' + esc(dayLabel(x)) + (x === d.homNay ? ' (hôm nay)' : '') + ' · ' + (CI.days[x] || 0) + ' lượt</option>';
+      }).join('');
+      renderCheckins();
+    }).catch(function (err) { toast(err.message, true); });
+  }
+  function postLink(c) { return c.link ? '<a href="' + esc(c.link) + '" target="_blank" rel="noopener">Xem bài</a>' : '<span class="muted">—</span>'; }
+  function renderCheckins() {
+    var win = CI.items.filter(function (c) { return c.trung; });
+    var left = CI.items.length - win.length;
+    $('#ci-kpis').innerHTML = [['Lượt check-in', CI.items.length, ''], ['Đã trúng thưởng', win.length, ''], ['Còn trong vòng quay', left, left ? '' : 'warn'],
+      ['Đã trao quà', win.filter(function (c) { return c.daNhan; }).length, '']].map(function (k) {
+      return '<div class="kpi ' + k[2] + '"><b>' + k[1] + '</b><span>' + esc(k[0]) + '</span></div>';
+    }).join('');
+    $('#ci-winners tbody').innerHTML = win.length ? win.sort(function (a, b) { return String(a.trung.luc).localeCompare(String(b.trung.luc)); }).map(function (c) {
+      return '<tr><td><b>' + pad3(c.so) + '</b></td><td>' + esc(c.ten) + '</td><td class="nowrap"><a href="tel:' + esc(c.sdt) + '">' + esc(c.sdt) + '</a></td><td>' + esc(c.trung.giai) + '</td><td>' + postLink(c) + '</td>' +
+        '<td><label class="chk"><input type="checkbox" data-ci-given="' + esc(c.id) + '"' + (c.daNhan ? ' checked' : '') + '> Đã trao</label></td>' +
+        '<td class="row-actions"><button class="btn btn-danger" data-ci-unwin="' + esc(c.id) + '">Hủy kết quả</button></td></tr>';
+    }).join('') : '<tr><td colspan="7" class="empty">Chưa quay số nào trong ngày này.</td></tr>';
+    var q = ($('#ci-q').value || '').toLowerCase().trim();
+    var rows = CI.items.slice().sort(function (a, b) { return b.so - a.so; }).filter(function (c) {
+      return !q || (pad3(c.so) + ' ' + c.ten + ' ' + c.sdt).toLowerCase().indexOf(q) >= 0;
+    });
+    $('#ci-table tbody').innerHTML = rows.length ? rows.map(function (c) {
+      return '<tr class="' + (c.trung ? 'ci-win' : '') + '"><td><b>' + pad3(c.so) + '</b></td><td>' + esc(c.ten) + '</td><td class="nowrap">' + esc(c.sdt) + '</td><td class="nowrap">' + esc(fmtTime(c.thoiGian).split(' ').pop()) + '</td><td>' + postLink(c) + '</td>' +
+        '<td>' + (c.trung ? '🎁 ' + esc(c.trung.giai) : 'Chờ quay') + '</td><td class="row-actions"><button class="btn btn-danger" data-ci-del="' + esc(c.id) + '">Xóa</button></td></tr>';
+    }).join('') : '<tr><td colspan="7" class="empty">Chưa có lượt check-in.</td></tr>';
+  }
+  function ciUpdate(body, msg) {
+    return api('checkin-update', { method: 'POST', type: 'application/json', body: JSON.stringify(body) })
+      .then(function () { if (msg) toast(msg); return loadCheckins(CI.ngay); }).catch(function (err) { toast(err.message, true); });
+  }
+  function drawOnce() {
+    if (CI.rolling) return;
+    var pool = CI.items.filter(function (c) { return !c.trung; });
+    if (!pool.length) { toast('Không còn số nào để quay trong ngày này.', true); return; }
+    CI.rolling = true;
+    var num = $('#ci-num'), who = $('#ci-who'), giai = $('#ci-prize').value.trim() || 'Giải may mắn';
+    $('#ci-stage-title').textContent = 'Tết Chay An Lạc · ' + giai;
+    $('#ci-draw2').hidden = true; who.textContent = 'Đang quay…'; num.className = 'draw-num rolling';
+    var max = CI.items.reduce(function (m, c) { return Math.max(m, c.so); }, 1);
+    var spin = setInterval(function () { num.textContent = pad3(pool[Math.floor(Math.random() * pool.length)].so || Math.ceil(Math.random() * max)); }, 70);
+    var started = Date.now();
+    api('checkin-draw', { method: 'POST', type: 'application/json', body: JSON.stringify({ ngay: CI.ngay, giai: giai }) }).then(function (d) {
+      setTimeout(function () {
+        clearInterval(spin);
+        var w = d.winner;
+        num.textContent = pad3(w.so); num.className = 'draw-num win';
+        var phone = String(w.sdt); who.textContent = '🎉 ' + w.ten + ' · ' + phone.slice(0, 4) + '***' + phone.slice(-3);
+        $('#ci-draw2').hidden = false; CI.rolling = false;
+        loadCheckins(CI.ngay);
+      }, Math.max(0, 3000 - (Date.now() - started)));
+    }).catch(function (err) { clearInterval(spin); CI.rolling = false; num.className = 'draw-num'; num.textContent = '---'; who.textContent = ''; toast(err.message, true); });
+  }
+  $('#ci-draw').addEventListener('click', drawOnce);
+  $('#ci-draw2').addEventListener('click', drawOnce);
+  $('#ci-full').addEventListener('click', function () {
+    var st = $('#ci-stage');
+    if (document.fullscreenElement) document.exitFullscreen(); else if (st.requestFullscreen) st.requestFullscreen();
+  });
+  $('#ci-day').addEventListener('change', function () { loadCheckins(this.value); });
+  $('#ci-reload').addEventListener('click', function () { loadCheckins(CI.ngay); });
+  $('#ci-q').addEventListener('input', renderCheckins);
+  $('#ci-winners').addEventListener('change', function (e) {
+    var cb = e.target.closest('[data-ci-given]'); if (cb) ciUpdate({ id: cb.dataset.ciGiven, daNhan: cb.checked }, cb.checked ? 'Đã đánh dấu trao quà.' : 'Đã bỏ đánh dấu.');
+  });
+  $('#ci-winners').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ci-unwin]');
+    if (b && confirm('Hủy kết quả trúng thưởng của số này? Số sẽ quay lại vòng quay.')) ciUpdate({ id: b.dataset.ciUnwin, huyTrung: true }, 'Đã hủy kết quả.');
+  });
+  $('#ci-table').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ci-del]');
+    if (b && confirm('Xóa lượt check-in này (ví dụ đăng ký giả)? Số thứ tự sẽ không được cấp lại.')) ciUpdate({ id: b.dataset.ciDel, xoa: true }, 'Đã xóa.');
+  });
+  $('#ci-export').addEventListener('click', function () {
+    var rows = [['Số', 'Họ tên', 'Điện thoại', 'Thời gian', 'Link bài đăng', 'Giải', 'Đã trao quà']].concat(CI.items.slice().sort(function (a, b) { return a.so - b.so; }).map(function (c) {
+      return [pad3(c.so), c.ten, c.sdt, fmtTime(c.thoiGian), c.link || '', c.trung ? c.trung.giai : '', c.daNhan ? 'Có' : ''];
+    }));
+    writeXlsx(rows, 'Check-in', 'checkin-tet-chay-an-lac-' + CI.ngay + '.xlsx', [6, 24, 14, 18, 40, 20, 12]);
+  });
 
   // ---------- Tài khoản quản trị ----------
   var ACC = { list: [], names: {}, editing: null };
@@ -273,6 +363,7 @@
     $$('.view').forEach(function (v) { v.hidden = v.id !== 'view-' + b.dataset.view; });
     if ((b.dataset.view === 'tong-quan' || b.dataset.view === 'dang-ky') && can('dang-ky')) loadRegs();
     if (b.dataset.view === 'tai-khoan') loadAccounts();
+    if (b.dataset.view === 'checkin') loadCheckins(CI.ngay);
     window.scrollTo(0, 0);
   });
 
@@ -682,7 +773,7 @@
   }
   function ensureContent() {
     var c = S.content;
-    ['hero', 'gioiThieu', 'toChuc', 'tongQuan', 'banDo', 'soDo', 'hoatDong', 'tieuChi', 'cacKy', 'doiTac'].forEach(function (k) { if (!c[k] || typeof c[k] !== 'object') c[k] = {}; });
+    ['hero', 'gioiThieu', 'toChuc', 'tongQuan', 'banDo', 'soDo', 'hoatDong', 'tieuChi', 'cacKy', 'doiTac', 'checkIn'].forEach(function (k) { if (!c[k] || typeof c[k] !== 'object') c[k] = {}; });
     if (!Array.isArray(c.doiTac.nhom)) c.doiTac.nhom = [];
     if (!c.lienHe || typeof c.lienHe !== 'object') c.lienHe = {};
     if (!Array.isArray(c.lienHe.mangXaHoi)) c.lienHe.mangXaHoi = [];
@@ -762,6 +853,12 @@
       listEditor('mucTuyChinh', 'custom', [['Tiêu đề', 'tieuDe'], ['Dòng chữ nhỏ phía trên', 'nhan'], ['Tên trên menu (không bắt buộc)', 'menu'],
         ['Nội dung', 'moTa', { rows: 4 }], ['Danh sách', 'dong', { type: 'lines', rows: 3 }], ['Chữ trên nút', 'nutChu', { ph: 'Xem thêm' }],
         ['Link của nút (không bắt buộc)', 'lienKet', { ph: 'https://… hoặc #dang-ky' }], ['Tạm ẩn mục này', 'an', { type: 'bool' }]], '+ Thêm mục mới', function (m) { return (m.an ? '(ẩn) ' : '') + (m.tieuDe || 'Mục mới'); })]);
+    parts.push(['check-in', 'Check-in nhận quà', 'Trang checkin.html: đóng/mở, thể lệ, giờ quay số, nội dung mẫu',
+      '<p class="hint">Khách quét QR mở <a href="checkin.html" target="_blank" rel="noopener">checkin.html</a>. Danh sách và quay số ở mục <b>Check-in &amp; quay số</b>.</p><div class="grid">' +
+      fld('Mở nhận check-in', 'checkIn.mo', { type: 'bool' }) + fld('Giờ quay số', 'checkIn.gioQuay', { ph: 'vd: 16:00 và 20:00 mỗi ngày' }) + '</div>' +
+      fld('Dòng giới thiệu dưới tiêu đề', 'checkIn.moTa', { rows: 2, ph: 'Quay số trúng thưởng mỗi ngày tại khu check-in, 24 – 27/12/2026' }) +
+      fld('Nội dung bài đăng mẫu (khách bấm chép)', 'checkIn.mauBai', { rows: 2 }) +
+      fld('Thể lệ', 'checkIn.theLe', { type: 'lines', rows: 6 })]);
     parts.push(['lien-he', 'Liên hệ, đăng ký, thông báo', 'Hotline, email, fanpage; đóng/mở form; thông báo đầu trang',
       '<div class="grid">' +
       fld('Điện thoại / Hotline', 'lienHe.hotline', { ph: '09xx xxx xxx' }) + fld('Email', 'lienHe.email') +

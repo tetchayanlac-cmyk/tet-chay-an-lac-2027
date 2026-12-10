@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=20261129a">
+  <link rel="stylesheet" href="admin.css?v=20261211a">
 </head>
 <body>
 
@@ -36,6 +36,7 @@
       <button data-view="don-vi">Đơn vị tham gia</button>
       <button data-view="tin-tuc">Tin tức &amp; thông báo</button>
       <button data-view="noi-dung">Nội dung website</button>
+      <button data-view="checkin">Check-in &amp; quay số</button>
       <button data-view="tai-khoan">Tài khoản quản trị</button>
     </nav>
     <div class="side-foot">
@@ -141,6 +142,47 @@
       <div id="content-form" class="content-form"></div>
     </section>
 
+    <!-- CHECK-IN & QUAY SỐ -->
+    <section class="view" id="view-checkin" hidden>
+      <header class="view-head">
+        <h2>Check-in &amp; quay số trúng thưởng</h2>
+        <div class="actions">
+          <select id="ci-day"></select>
+          <button class="btn" id="ci-reload">Tải lại</button>
+          <button class="btn" id="ci-export">Xuất Excel</button>
+        </div>
+      </header>
+      <p class="hint">Khách quét QR mở trang <a href="checkin.html" target="_blank" rel="noopener">tetchayanlac.com/checkin.html</a>, nhận số thứ tự theo từng ngày (mỗi số điện thoại 1 số/ngày). Thể lệ, giờ quay, nội dung mẫu và đóng/mở chương trình sửa ở <b>Nội dung website → Check-in nhận quà</b>.
+        <a href="data/hinh/qr-checkin.png" download="qr-checkin-tet-chay-an-lac.png">Tải mã QR để in</a>.</p>
+      <div class="kpis" id="ci-kpis"></div>
+      <div class="panel draw-panel">
+        <h3>Quay số</h3>
+        <div class="draw-row">
+          <label>Tên giải<input type="text" id="ci-prize" value="Giải may mắn" maxlength="80"></label>
+          <button class="btn btn-primary" id="ci-draw">🎲 Quay số</button>
+          <button class="btn" id="ci-full">⛶ Màn hình chiếu</button>
+        </div>
+        <div class="draw-stage" id="ci-stage">
+          <div class="draw-title" id="ci-stage-title">Tết Chay An Lạc · Quay số may mắn</div>
+          <div class="draw-num" id="ci-num">---</div>
+          <div class="draw-who" id="ci-who">Bấm “Quay số” để bắt đầu</div>
+          <button class="btn btn-primary draw-again" id="ci-draw2" hidden>🎲 Quay tiếp</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Người trúng thưởng trong ngày</h3>
+        <div class="table-wrap"><table class="table" id="ci-winners">
+          <thead><tr><th>Số</th><th>Họ tên</th><th>Điện thoại</th><th>Giải</th><th>Bài đăng</th><th>Trao quà</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+      <div class="filters"><input type="search" id="ci-q" placeholder="Tìm số, tên, số điện thoại…"></div>
+      <div class="table-wrap"><table class="table" id="ci-table">
+        <thead><tr><th>Số</th><th>Họ tên</th><th>Điện thoại</th><th>Giờ</th><th>Bài đăng</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
     <!-- TÀI KHOẢN QUẢN TRỊ -->
     <section class="view" id="view-tai-khoan" hidden>
       <header class="view-head"><h2>Tài khoản quản trị</h2></header>
@@ -222,6 +264,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="admin.js?v=20261210a"></script>
+<script src="admin.js?v=20261211a"></script>
 </body>
 </html>

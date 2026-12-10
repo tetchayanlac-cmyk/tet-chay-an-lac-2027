@@ -199,3 +199,20 @@ input[type=color] { width: 64px; height: 38px; padding: 2px; border: 1px solid v
 .perm-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .perm-tags span { background: #eef3dc; color: #3d5205; border-radius: 99px; padding: 2px 8px; font-size: .78rem; white-space: nowrap; }
 .side-user { color: #fff; font-size: .85rem; font-weight: 600; }
+
+/* Check-in & quay số */
+.draw-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+.draw-row label { flex: 1 1 220px; }
+.draw-stage { position: relative; background: radial-gradient(circle at 50% 30%, #8aa71c, #4c6404 70%); color: #fff; border-radius: 16px; padding: 28px 16px; text-align: center; display: grid; gap: 6px; place-content: center; min-height: 240px; }
+.draw-title { font-size: 1rem; letter-spacing: .12em; text-transform: uppercase; color: #ffdcae; font-weight: 700; }
+.draw-num { font-size: clamp(4rem, 14vw, 9rem); font-weight: 800; line-height: 1; letter-spacing: .06em; font-variant-numeric: tabular-nums; text-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.draw-num.rolling { color: #ffe9c7; }
+.draw-num.win { color: #ffcf94; animation: pop .5s ease; }
+@keyframes pop { 0% { transform: scale(.7); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.draw-who { font-size: 1.3rem; font-weight: 600; min-height: 1.6em; }
+.draw-again { justify-self: center; margin-top: 10px; }
+.draw-stage:fullscreen { border-radius: 0; min-height: 100vh; }
+.draw-stage:fullscreen .draw-num { font-size: 28vh; }
+.draw-stage:fullscreen .draw-title { font-size: 3vh; }
+.draw-stage:fullscreen .draw-who { font-size: 5vh; }
+.ci-win td { background: #fff7e6; }

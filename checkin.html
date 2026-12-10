@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Check-in nhận quà · Tết Chay An Lạc</title>
+<meta name="description" content="Check-in tại Tết Chay An Lạc – Hòa Bình Xanh, nhận số thứ tự may mắn và tham gia quay số trúng thưởng mỗi ngày.">
+<meta property="og:title" content="Check-in nhận quà · Tết Chay An Lạc">
+<meta property="og:description" content="Like Fanpage, chụp ảnh check-in, nhận số may mắn – quay số trúng thưởng mỗi ngày 24–27/12/2026.">
+<meta property="og:image" content="https://tetchayanlac.com/logo-tcal-180.png">
+<link rel="icon" href="logo-tcal-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --primary: #6b8a06; --primary-dark: #4c6404; --accent: #ef9a45; --accent-dark: #c4741f; --paper: #f8f7ee; --ink: #262a1a; --muted: #5f6450; --line: #dedbc2; --ok: #3f7d1d; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Be Vietnam Pro", system-ui, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.55; font-size: 16px; }
+[hidden] { display: none !important; }
+.hero { background: linear-gradient(160deg, var(--primary-dark), var(--primary) 60%, #8aa71c); color: #fff; padding: 28px max(16px, env(safe-area-inset-left)) 70px; text-align: center; }
+.hero img { width: 76px; height: 76px; border-radius: 50%; background: #fff; }
+.hero .eyebrow { display: block; margin-top: 10px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #ffdcae; font-weight: 600; }
+.hero h1 { margin: 6px 0 4px; font-size: clamp(26px, 7vw, 38px); line-height: 1.15; }
+.hero p { margin: 0 auto; max-width: 34ch; opacity: .92; }
+.wrap { max-width: 520px; margin: -48px auto 0; padding: 0 16px 40px; display: grid; gap: 14px; }
+.card { background: #fff; border-radius: 18px; box-shadow: 0 10px 30px -14px rgba(45, 60, 10, .35); padding: 18px; }
+.step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; }
+.num { width: 40px; height: 40px; border-radius: 50%; background: var(--paper); border: 2px solid var(--line); display: grid; place-items: center; font-weight: 800; color: var(--muted); }
+.step.done .num { background: var(--primary); border-color: var(--primary); color: #fff; }
+.step h2 { margin: 6px 0 4px; font-size: 18px; }
+.step p { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 13px 16px; border-radius: 12px; border: 0; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; text-decoration: none; }
+.btn-fb { background: #1877f2; color: #fff; }
+.btn-main { background: var(--accent); color: #fff; }
+.btn-main:disabled { opacity: .6; }
+.btn-soft { background: var(--paper); color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
+.hashtag { display: inline-block; background: #eef3dc; color: var(--primary-dark); font-weight: 700; padding: 2px 10px; border-radius: 99px; }
+.sample { background: var(--paper); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px; white-space: pre-wrap; margin-bottom: 8px; }
+label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 12px; }
+label small { font-weight: 400; color: var(--muted); }
+input { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; }
+input:focus { outline: 2px solid rgba(107, 138, 6, .35); border-color: var(--primary); }
+.hp { position: absolute; left: -9999px; }
+.err { color: #b3261e; font-size: 14px; min-height: 1.2em; margin: 0 0 8px; }
+.locked { text-align: center; color: var(--muted); font-size: 15px; padding: 8px 0 0; }
+.ticket { text-align: center; background: linear-gradient(160deg, #fff7ea, #fff); border: 2px dashed var(--accent); }
+.ticket .lbl { font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-dark); font-weight: 700; }
+.ticket .big { font-size: clamp(64px, 22vw, 96px); font-weight: 800; color: var(--primary-dark); line-height: 1.05; letter-spacing: .04em; margin: 4px 0; }
+.ticket .who { font-weight: 700; font-size: 18px; }
+.ticket .day { color: var(--muted); }
+.ticket ul { text-align: left; color: var(--muted); font-size: 14px; padding-left: 20px; margin: 12px 0 0; }
+.rules h2 { margin: 0 0 8px; font-size: 18px; }
+.rules ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 15px; }
+.closed { text-align: center; }
+.foot { text-align: center; font-size: 13px; color: var(--muted); }
+.foot a { color: var(--primary-dark); }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <img src="logo-tcal-180.png" alt="Tết Chay An Lạc">
+  <span class="eyebrow">Tết Chay An Lạc · Hòa Bình Xanh</span>
+  <h1>Check-in nhận quà</h1>
+  <p id="heroText">Quay số trúng thưởng mỗi ngày tại khu check-in, 24 – 27/12/2026</p>
+</header>
+
+<main class="wrap">
+  <section class="card closed" id="closed" hidden>
+    <h2>Chương trình đang tạm đóng</h2>
+    <p>Hẹn gặp bạn tại khu check-in Tết Chay An Lạc. Theo dõi Fanpage để cập nhật thời gian mở.</p>
+  </section>
+
+  <section class="card ticket" id="ticket" hidden>
+    <div class="lbl">Số thứ tự may mắn của bạn</div>
+    <div class="big" id="tNum">000</div>
+    <div class="who" id="tName"></div>
+    <div class="day" id="tDay"></div>
+    <ul>
+      <li><b>Chụp màn hình</b> trang này để giữ số.</li>
+      <li id="tDraw">Theo dõi màn hình quay số tại khu check-in.</li>
+      <li>Khi trúng thưởng, mang điện thoại có bài đăng đến quầy để nhận quà.</li>
+    </ul>
+  </section>
+
+  <div id="flow">
+    <section class="card step" id="s1">
+      <div class="num">1</div>
+      <div>
+        <h2>Like Fanpage Tết Chay An Lạc</h2>
+        <p>Bấm nút dưới, bấm <b>Thích / Theo dõi</b> trên Fanpage rồi quay lại trang này.</p>
+        <a class="btn btn-fb" id="likeBtn" href="https://www.facebook.com/tetchayanlac" target="_blank" rel="noopener">👍 Mở Fanpage để Like</a>
+      </div>
+    </section>
+
+    <section class="card step" id="s2">
+      <div class="num">2</div>
+      <div>
+        <h2>Chụp ảnh &amp; đăng bài công khai</h2>
+        <p>Chụp ảnh tại khu check-in, đăng lên Facebook ở chế độ <b>Công khai</b>, gắn thẻ Fanpage <b>Tết Chay An Lạc</b> và hashtag <span class="hashtag">#tetchayanlac</span></p>
+        <div class="sample" id="sample">Mình đang ở Tết Chay An Lạc – Hòa Bình Xanh tại Công viên Hòa Bình 🌿 @Tết Chay An Lạc #tetchayanlac</div>
+        <button type="button" class="btn btn-soft" id="copyBtn">📋 Chép nội dung mẫu</button>
+      </div>
+    </section>
+
+    <section class="card step" id="s3">
+      <div class="num">3</div>
+      <div>
+        <h2>Nhận số thứ tự may mắn</h2>
+        <p class="locked" id="lockMsg">Hoàn thành bước 1 để mở ô đăng ký.</p>
+        <form id="form" novalidate hidden>
+          <label>Họ và tên<input name="ten" autocomplete="name" required maxlength="80"></label>
+          <label>Số điện thoại<input name="sdt" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="09xx xxx xxx"></label>
+          <label>Link bài đăng <small>(không bắt buộc, giúp nhận quà nhanh hơn)</small><input name="link" type="url" inputmode="url" placeholder="https://facebook.com/…"></label>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <p class="err" id="err" role="alert"></p>
+          <button class="btn btn-main" type="submit" id="submitBtn">🎁 Nhận số may mắn</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <section class="card rules">
+    <h2>Thể lệ</h2>
+    <ul id="rules">
+      <li>Quét mã QR tại khu check-in để mở trang này.</li>
+      <li>Like Fanpage Tết Chay An Lạc.</li>
+      <li>Chụp ảnh, đăng bài ở chế độ công khai, gắn thẻ Fanpage và hashtag #tetchayanlac.</li>
+      <li>Điền họ tên, số điện thoại để nhận số thứ tự may mắn.</li>
+      <li>Mỗi số điện thoại nhận 1 số mỗi ngày. Quay số trúng thưởng mỗi ngày tại khu check-in.</li>
+    </ul>
+  </section>
+
+  <p class="foot">Hỗ trợ: <a href="tel:0903404504" id="hotline">090 340 45 04</a> · <a href="index.html">tetchayanlac.com</a></p>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = "tcal-checkin";
+  function toast(m) { var t = $("toast"); t.textContent = m; t.className = "toast show"; clearTimeout(toast.t); toast.t = setTimeout(function () { t.className = "toast"; }, 2500); }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function fmtDay(iso) { var p = String(iso).split("-"); return "Ngày " + p[2] + "/" + p[1] + "/" + p[0]; }
+  function pad(n) { return ("00" + n).slice(-3); }
+  function store(v) { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} }
+  function saved() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+
+  function showTicket(t) {
+    $("tNum").textContent = pad(t.so); $("tName").textContent = t.ten; $("tDay").textContent = fmtDay(t.ngay);
+    $("ticket").hidden = false; $("flow").hidden = true;
+  }
+  function unlock() {
+    $("s1").classList.add("done");
+    if (!$("form").hidden) return;
+    $("lockMsg").hidden = true; $("form").hidden = false;
+    setTimeout(function () { $("s3").scrollIntoView({ behavior: "smooth", block: "start" }); }, 150);
+  }
+
+  // Số đã nhận hôm nay trên máy này
+  var t = saved();
+  if (t && t.ngay === today()) showTicket(t);
+
+  // Bước 1: mở Fanpage. Khi khách quay lại trang (hoặc sau vài giây) thì mở ô đăng ký.
+  var opened = false;
+  $("likeBtn").addEventListener("click", function () {
+    opened = true;
+    try { sessionStorage.setItem(KEY + "-liked", "1"); } catch (e) {}
+    setTimeout(unlock, 4000);
+  });
+  document.addEventListener("visibilitychange", function () { if (opened && document.visibilityState === "visible") unlock(); });
+  window.addEventListener("focus", function () { if (opened) unlock(); });
+  try { if (sessionStorage.getItem(KEY + "-liked")) unlock(); } catch (e) {}
+
+  // Bước 2: chép nội dung mẫu
+  $("copyBtn").addEventListener("click", function () {
+    var text = $("sample").textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+      $("s2").classList.add("done"); toast("Đã chép. Dán vào bài đăng Facebook của bạn.");
+    }).catch(function () { prompt("Chép nội dung này:", text); $("s2").classList.add("done"); });
+  });
+
+  // Bước 3: nhận số
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.target, btn = $("submitBtn");
+    var body = { ten: f.ten.value.trim(), sdt: f.sdt.value.trim(), link: f.link.value.trim(), website: f.website.value };
+    if (!body.ten) { $("err").textContent = "Vui lòng nhập họ tên."; f.ten.focus(); return; }
+    if (body.sdt.replace(/[^0-9]/g, "").length < 10) { $("err").textContent = "Vui lòng nhập số điện thoại 10 số."; f.sdt.focus(); return; }
+    $("err").textContent = ""; btn.disabled = true; btn.textContent = "Đang lấy số…";
+    fetch("api.php?action=checkin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return { error: "Lỗi máy chủ (" + r.status + ")" }; }).then(function (d) { if (!r.ok || d.error) throw new Error(d.error || "Có lỗi, vui lòng thử lại."); return d; }); })
+      .then(function (d) {
+        var tk = { so: d.so, ngay: d.ngay, ten: d.ten };
+        store(tk); showTicket(tk); window.scrollTo({ top: 0, behavior: "smooth" });
+        if (d.cu) toast("Số điện thoại này đã nhận số hôm nay. Đây là số của bạn.");
+      })
+      .catch(function (err) { $("err").textContent = err.message; })
+      .then(function () { btn.disabled = false; btn.textContent = "🎁 Nhận số may mắn"; });
+  });
+
+  // Nội dung sửa được từ trang quản trị
+  fetch("data/content.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (c) {
+    var ci = c.checkIn || {}, lh = c.lienHe || {};
+    if (ci.mo === false) { $("closed").hidden = false; $("flow").hidden = true; }
+    if (lh.fanpage && /^https:\/\/(www\.)?facebook\.com\//.test(lh.fanpage)) $("likeBtn").href = lh.fanpage;
+    if (lh.hotline) { $("hotline").textContent = lh.hotline; $("hotline").href = "tel:" + String(lh.hotline).replace(/[^0-9+]/g, ""); }
+    if (ci.moTa) $("heroText").textContent = ci.moTa;
+    if (ci.mauBai) $("sample").textContent = ci.mauBai;
+    if (ci.gioQuay) $("tDraw").textContent = "Quay số: " + ci.gioQuay + " tại khu check-in. Theo dõi màn hình quay số.";
+    if (Array.isArray(ci.theLe) && ci.theLe.length) {
+      $("rules").innerHTML = "";
+      ci.theLe.forEach(function (x) { var li = document.createElement("li"); li.textContent = x; $("rules").appendChild(li); });
+    }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
