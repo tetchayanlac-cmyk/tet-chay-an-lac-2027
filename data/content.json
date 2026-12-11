@@ -150,7 +150,8 @@
   ],
   "taiTro": {
     "tongThe": [],
-    "chuyenDe": []
+    "chuyenDe": [],
+    "hien": true
   },
   "hero": {
     "nhanTren": "Kỷ niệm 10 năm · Một mùa xuân – Một lối sống lành – Một cộng đồng yêu thương",
@@ -763,9 +764,9 @@
     ]
   },
   "veganChef": {
-    "mo": true,
+    "mo": false,
     "hanDangKy": "12 – 18/12/2026",
     "ngayThi": "25/12/2026",
-    "hien": true
+    "hien": false
   }
 }
