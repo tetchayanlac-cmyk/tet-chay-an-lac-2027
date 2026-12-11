@@ -231,9 +231,15 @@
     }
 
     // Đơn vị tổ chức & đồng hành (logo)
+    // Công tắc "Hiện phần nhà tài trợ" (quản trị): tắt thì bỏ mọi nhóm logo / mục tùy chỉnh có chữ "tài trợ"
+    var anTaiTro = !!(c.taiTro && c.taiTro.hien === false), reTaiTro = /tài trợ/i;
+    if (anTaiTro) {
+      var optTT = document.querySelector('#interest option[value="tai-tro"]');
+      if (optTT) { if (optTT.selected) optTT.parentNode.value = 'gian-hang'; optTT.remove(); }
+    }
     var dt = c.doiTac, secDH = $('#dong-hanh'), boxDH = $('#partner-groups');
     if (dt && secDH && boxDH) {
-      var groups = list(dt.nhom).map(function (g) {
+      var groups = list(dt.nhom).filter(function (g) { return !(anTaiTro && reTaiTro.test(g.tieuDe || '')); }).map(function (g) {
         return { tieuDe: g.tieuDe, donVi: list(g.donVi).filter(function (d) { return d.ten || d.logo; }) };
       }).filter(function (g) { return g.donVi.length; });
       if (groups.length && !dt.an) {
@@ -257,7 +263,9 @@
 
     // Mục tùy chỉnh (thêm mới từ trang quản trị)
     var box = $('#muc-tuy-chinh'), nav = $('#main-nav'), before = nav && nav.querySelector('a[href="#don-vi"]');
-    var mucs = list(c.mucTuyChinh).filter(function (m) { return !m.an && (m.tieuDe || m.moTa); });
+    var mucs = list(c.mucTuyChinh).filter(function (m) {
+      return !m.an && (m.tieuDe || m.moTa) && !(anTaiTro && reTaiTro.test([m.tieuDe, m.menu, m.nhan].join(' ')));
+    });
     if (box && mucs.length) {
       box.innerHTML = mucs.map(function (m, i) {
         var id = slugId(m.tieuDe, i);
