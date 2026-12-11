@@ -85,10 +85,13 @@
     c.addEventListener('mouseenter', function () { selectZone(c.dataset.zone, false); });
   });
 
+  // Chọn "Bếp Chay An Lạc" thì gợi ý sang phiếu đăng ký Vegan Chef
+  function showVcHint() { var h = document.getElementById('vc-hint'); if (h && interest) h.hidden = interest.value !== 'nau-an'; }
   // CTA buttons preselect the registration interest
   var interest = document.getElementById('interest');
+  if (interest) interest.addEventListener('change', showVcHint);
   document.querySelectorAll('[data-interest]').forEach(function (a) {
-    a.addEventListener('click', function () { interest.value = a.dataset.interest; });
+    a.addEventListener('click', function () { interest.value = a.dataset.interest; showVcHint(); });
   });
 
   // Registration form – sent to api.php, listed in admin.html

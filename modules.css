@@ -314,3 +314,6 @@ a.partner:hover { transform: translateY(-3px); border-color: var(--primary); }
 .footer-social { margin-top: 12px; }
 .footer-social .social { padding: 6px 12px; background: rgba(255,255,255,.08); border-color: rgba(255,207,148,.45); color: #ffcf94; }
 .footer-social .social small { display: none; }
+
+.vc-hint { background: rgba(255,255,255,.92); color: #3d4a12; border-radius: 10px; padding: 10px 12px; font-size: .9rem; margin: -4px 0 12px; }
+.vc-hint a { color: #4c6404; }

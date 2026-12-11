@@ -36,6 +36,7 @@
       <button data-view="don-vi">Đơn vị tham gia</button>
       <button data-view="tin-tuc">Tin tức &amp; thông báo</button>
       <button data-view="noi-dung">Nội dung website</button>
+      <button data-view="vegan-chef">Thi Vegan Chef <span class="badge" id="badge-vc" hidden></span></button>
       <button data-view="checkin">Check-in &amp; quay số</button>
       <button data-view="tai-khoan">Tài khoản quản trị</button>
     </nav>
@@ -140,6 +141,28 @@
         <div class="actions"><button class="btn btn-primary" data-save="content" id="content-save">Lưu &amp; xuất bản</button></div>
       </header>
       <div id="content-form" class="content-form"></div>
+    </section>
+
+    <!-- THI VEGAN CHEF -->
+    <section class="view" id="view-vegan-chef" hidden>
+      <header class="view-head">
+        <h2>Đăng ký thi Vegan Chef</h2>
+        <div class="actions">
+          <button class="btn" id="vc-reload">Tải lại</button>
+          <button class="btn btn-primary" id="vc-export">Xuất Excel</button>
+        </div>
+      </header>
+      <p class="hint">Phiếu đăng ký công khai: <a href="vegan-chef.html" target="_blank" rel="noopener">tetchayanlac.com/vegan-chef.html</a> (thêm <code>?bang=chuyen-nghiep</code> để mở sẵn Bảng Chuyên nghiệp). Đóng/mở nhận đăng ký ở <b>Nội dung website → Cuộc thi Vegan Chef</b>. Một số điện thoại đăng ký lại cùng bảng sẽ cập nhật phiếu cũ, giữ nguyên mã.</p>
+      <div class="kpis" id="vc-kpis"></div>
+      <div class="filters">
+        <input type="search" id="vc-q" placeholder="Tìm mã, tên đội, đội trưởng, điện thoại, món…">
+        <select id="vc-bang"><option value="">Cả hai bảng</option><option value="gia-dinh">Bếp Chay Gia đình</option><option value="chuyen-nghiep">Bếp Chay Chuyên nghiệp</option></select>
+        <select id="vc-status"><option value="">Mọi trạng thái</option><option value="moi">Mới</option><option value="da-lien-he">Đã liên hệ</option><option value="xac-nhan">Đã xác nhận</option><option value="huy">Hủy</option></select>
+      </div>
+      <div class="table-wrap"><table class="table" id="vc-table">
+        <thead><tr><th>Mã</th><th>Đội thi</th><th>Đội trưởng</th><th>Số TV</th><th>Món &amp; ý tưởng</th><th>Trạng thái</th><th>Ghi chú</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
     </section>
 
     <!-- CHECK-IN & QUAY SỐ -->
@@ -264,6 +287,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="admin.js?v=20261211a"></script>
+<script src="admin.js?v=20261211b"></script>
 </body>
 </html>

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đăng ký thi Vegan Chef · Bếp Chay An Lạc · Tết Chay An Lạc</title>
+<meta name="description" content="Phiếu đăng ký dự thi cuộc thi nấu ăn chay Vegan Chef – Bếp Chay An Lạc: Bảng Bếp Chay Gia đình và Bảng Bếp Chay Chuyên nghiệp. Đăng ký 12–18/12/2026, thi ngày 25/12/2026.">
+<meta property="og:title" content="Đăng ký thi Vegan Chef – Bếp Chay An Lạc">
+<meta property="og:description" content="Cuộc thi nấu ăn chay cho đầu bếp chuyên nghiệp và người yêu nấu ăn tại gia. Thi ngày 25/12/2026 tại Tết Chay An Lạc – Hòa Bình Xanh.">
+<meta property="og:image" content="https://tetchayanlac.com/logo-tcal-180.png">
+<link rel="icon" href="logo-tcal-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --primary: #6b8a06; --primary-dark: #4c6404; --accent: #ef9a45; --accent-dark: #c4741f; --paper: #f8f7ee; --ink: #262a1a; --muted: #5f6450; --line: #dedbc2; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Be Vietnam Pro", system-ui, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.6; font-size: 16px; }
+[hidden] { display: none !important; }
+a { color: var(--primary-dark); }
+.top { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--primary-dark); }
+.top a { color: #fff; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.top img { width: 34px; height: 34px; border-radius: 50%; background: #fff; }
+.hero { background: linear-gradient(160deg, var(--primary-dark), var(--primary) 60%, #8aa71c); color: #fff; padding: 34px 16px 80px; text-align: center; }
+.hero .eyebrow { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #ffdcae; font-weight: 700; }
+.hero h1 { margin: 6px 0 10px; font-size: clamp(28px, 6vw, 44px); line-height: 1.15; }
+.hero .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.hero .facts span { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); border-radius: 99px; padding: 5px 14px; font-weight: 600; font-size: 14px; }
+.wrap { max-width: 760px; margin: -56px auto 0; padding: 0 16px 48px; display: grid; gap: 16px; }
+.card { background: #fff; border-radius: 18px; box-shadow: 0 10px 30px -14px rgba(45, 60, 10, .35); padding: 22px; }
+.card h2 { margin: 0 0 12px; font-size: 20px; }
+.intro p { margin: 0; color: var(--muted); }
+.boards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.board { position: relative; display: block; border: 2px solid var(--line); border-radius: 14px; padding: 14px 14px 14px 44px; cursor: pointer; background: #fff; }
+.board input { position: absolute; left: 14px; top: 17px; width: 20px; height: 20px; accent-color: var(--primary); }
+.board b { display: block; font-size: 17px; }
+.board small { color: var(--muted); font-size: 14px; line-height: 1.45; display: block; margin-top: 4px; }
+.board:has(input:checked) { border-color: var(--primary); background: #f5f9e8; }
+fieldset { border: 0; padding: 0; margin: 0; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.full { grid-column: 1 / -1; }
+label.f { display: block; margin-bottom: 14px; font-weight: 600; font-size: 15px; }
+label.f .req { color: #c0392b; }
+label.f small { font-weight: 400; color: var(--muted); }
+input[type=text], input[type=tel], input[type=email], select, textarea { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; color: var(--ink); }
+textarea { min-height: 110px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid rgba(107, 138, 6, .3); border-color: var(--primary); }
+.radios { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-weight: 500; }
+.radios label { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 99px; padding: 6px 12px; cursor: pointer; }
+.radios input { accent-color: var(--primary); }
+h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-dark); margin: 8px 0 12px; }
+.commit label { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; margin-bottom: 10px; cursor: pointer; }
+.commit input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--primary); flex: none; }
+.hp { position: absolute; left: -9999px; }
+.err { color: #b3261e; min-height: 1.3em; margin: 4px 0 10px; font-weight: 500; }
+.btn { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 14px 18px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; }
+.btn:disabled { opacity: .6; cursor: wait; }
+.done { text-align: center; }
+.done .ok { font-size: 46px; }
+.done h2 { font-size: 24px; }
+.done p { color: var(--muted); }
+.code { display: inline-block; font-weight: 800; font-size: 22px; letter-spacing: .08em; background: #f5f9e8; color: var(--primary-dark); border: 2px dashed var(--primary); border-radius: 10px; padding: 6px 16px; margin: 6px 0 12px; }
+.closed { text-align: center; }
+.foot { text-align: center; font-size: 14px; color: var(--muted); }
+@media (max-width: 640px) { .boards, .grid { grid-template-columns: 1fr; } .card { padding: 18px; } }
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html"><img src="logo-tcal-180.png" alt="">Tết Chay An Lạc</a></nav>
+<header class="hero">
+  <div class="eyebrow">Cuộc thi nấu ăn chay · Bếp Chay An Lạc</div>
+  <h1>Phiếu đăng ký dự thi Vegan Chef</h1>
+  <div class="facts"><span>📝 Đăng ký: <b id="hanDK">12 – 18/12/2026</b></span><span>🍳 Ngày thi: <b id="ngayThi">25/12/2026</b></span><span>👥 Đội 2 – 4 người</span></div>
+</header>
+
+<main class="wrap">
+  <section class="card intro">
+    <p>Bếp Chay An Lạc là cuộc thi nấu ăn chay dành cho cả những đầu bếp chuyên nghiệp và những người yêu thích nấu ăn tại gia. Cuộc thi tôn vinh giá trị của ẩm thực chay, khơi dậy tình yêu đối với món ăn Việt, lan tỏa tinh thần sáng tạo, sẻ chia và lối sống xanh trong cộng đồng. Đây là nơi mỗi người kể câu chuyện của mình qua món ăn: một hương vị thân quen, một món ăn gắn với ký ức gia đình hay một cách sáng tạo mới trên nền tảng nguyên liệu Việt.</p>
+  </section>
+
+  <section class="card closed" id="closed" hidden>
+    <h2>Đã hết hạn đăng ký</h2>
+    <p>Cảm ơn bạn đã quan tâm. Vui lòng liên hệ Ban Tổ chức qua hotline <a href="tel:0903404504">090 340 45 04</a>.</p>
+  </section>
+
+  <section class="card done" id="done" hidden>
+    <div class="ok">🎉</div>
+    <h2>Đăng ký thành công!</h2>
+    <p>Mã đăng ký của đội:</p>
+    <div class="code" id="doneCode"></div>
+    <p id="doneText">Ban Tổ chức sẽ liên hệ đội trưởng qua điện thoại để xác nhận và gửi thể lệ chi tiết.</p>
+    <p><a href="index.html">← Về trang Tết Chay An Lạc</a></p>
+  </section>
+
+  <form class="card" id="form" novalidate>
+    <h2>Chọn bảng thi</h2>
+    <div class="boards">
+      <label class="board"><input type="radio" name="bang" value="gia-dinh" checked>
+        <b>🏡 Bếp Chay Gia đình</b>
+        <small>Dành cho người yêu thích nấu ăn, thường nấu tại gia đình, không hành nghề đầu bếp chuyên nghiệp và không đại diện cho nhà hàng hay cơ sở kinh doanh ẩm thực.</small></label>
+      <label class="board"><input type="radio" name="bang" value="chuyen-nghiep">
+        <b>👨‍🍳 Bếp Chay Chuyên nghiệp</b>
+        <small>Dành cho đầu bếp, học viên bếp, chủ/quản lý nhà hàng, cơ sở ẩm thực chay hoặc các nhóm có kinh nghiệm nấu ăn chuyên nghiệp.</small></label>
+    </div>
+
+    <h3 class="sec" style="margin-top:22px">1. Thông tin <span id="secName">đội thi</span></h3>
+    <div class="grid">
+      <label class="f full"><span id="lblTeam">Tên đội thi</span> <span class="req">*</span><input type="text" name="tenDoi" maxlength="120"></label>
+      <div class="f full pro-only" hidden>
+        <label class="f" style="margin:0">Loại hình</label>
+        <div class="radios" id="loaiHinh">
+          <label><input type="radio" name="loaiHinh" value="Nhà hàng"> Nhà hàng</label>
+          <label><input type="radio" name="loaiHinh" value="Cơ sở kinh doanh"> Cơ sở kinh doanh</label>
+          <label><input type="radio" name="loaiHinh" value="Đầu bếp chuyên nghiệp"> Đầu bếp chuyên nghiệp</label>
+          <label><input type="radio" name="loaiHinh" value="Khác"> Khác</label>
+        </div>
+        <div style="height:14px"></div>
+      </div>
+      <label class="f full">Họ và tên đội trưởng <small>(người đại diện liên hệ)</small> <span class="req">*</span><input type="text" name="doiTruong" maxlength="80" autocomplete="name"></label>
+      <label class="f">Năm sinh<input type="text" name="namSinh" inputmode="numeric" maxlength="4" placeholder="vd: 1990"></label>
+      <label class="f"><span id="lblJob">Nghề nghiệp</span><input type="text" name="ngheNghiep" maxlength="120"></label>
+      <label class="f">Điện thoại đội trưởng <span class="req">*</span><input type="tel" name="dienThoai" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx"></label>
+      <label class="f">Email<input type="email" name="email" autocomplete="email"></label>
+      <label class="f">Số thành viên <small>(2 – 4 người)</small> <span class="req">*</span>
+        <select name="soThanhVien"><option value="">— Chọn —</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label class="f">Độ tuổi thành viên<input type="text" name="doTuoi" maxlength="80" placeholder="vd: 25 – 40 tuổi"></label>
+      <label class="f full">Địa chỉ liên hệ <span class="req">*</span><input type="text" name="diaChi" maxlength="200" autocomplete="street-address"></label>
+      <label class="f">Quận/Huyện<input type="text" name="quanHuyen" maxlength="80"></label>
+      <label class="f">Tỉnh/Thành <span class="req">*</span><input type="text" name="tinhThanh" maxlength="80" value="Hà Nội"></label>
+    </div>
+
+    <h3 class="sec">2. Thông tin dự thi</h3>
+    <label class="f"><span id="lblDish">Món yêu thích (dự kiến)</span> <span class="req">*</span><textarea name="monAn" maxlength="500" style="min-height:70px"></textarea></label>
+    <label class="f"><span id="lblIdea">Giới thiệu ngắn về ý tưởng món ăn</span> <small>(3 – 5 dòng)</small> <span class="req">*</span><textarea name="yTuong" maxlength="2000"></textarea></label>
+
+    <h3 class="sec">3. Cam kết của đội thi <span class="req">*</span></h3>
+    <div class="commit">
+      <label><input type="checkbox" name="camKet" value="the-le"> Đã đọc và đồng ý với thể lệ cuộc thi Vegan Chef</label>
+      <label><input type="checkbox" name="camKet" value="nguyen-lieu"> Cam kết sử dụng nguyên liệu chay, an toàn và phù hợp quy định của cuộc thi</label>
+      <label><input type="checkbox" name="camKet" value="hinh-anh"> Đồng ý cho BTC sử dụng hình ảnh, thông tin của đội thi cho mục đích truyền thông của cuộc thi</label>
+    </div>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" type="submit" id="submitBtn">Gửi đăng ký dự thi</button>
+  </form>
+
+  <p class="foot">Hỗ trợ: <a href="tel:0903404504" id="hotline">090 340 45 04</a> · <a href="mailto:tetchayanlac@gmail.com">tetchayanlac@gmail.com</a></p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var form = $("#form");
+  var LABELS = {
+    "gia-dinh": { sec: "đội thi", team: "Tên đội thi", job: "Nghề nghiệp", dish: "Món yêu thích (dự kiến)", idea: "Giới thiệu ngắn về ý tưởng món ăn" },
+    "chuyen-nghiep": { sec: "đơn vị/đội thi", team: "Tên đơn vị/đội thi", job: "Nghề nghiệp/Chức vụ", dish: "Món dự thi chính (dự kiến)", idea: "Ý tưởng, điểm nhấn và thông điệp của món ăn" }
+  };
+  function bang() { return form.bang.value; }
+  function syncBoard() {
+    var L = LABELS[bang()];
+    $("#secName").textContent = L.sec; $("#lblTeam").textContent = L.team; $("#lblJob").textContent = L.job;
+    $("#lblDish").textContent = L.dish; $("#lblIdea").textContent = L.idea;
+    document.querySelectorAll(".pro-only").forEach(function (el) { el.hidden = bang() !== "chuyen-nghiep"; });
+  }
+  form.addEventListener("change", function (e) { if (e.target.name === "bang") syncBoard(); });
+  var q = new URLSearchParams(location.search).get("bang");
+  if (q === "chuyen-nghiep" || q === "gia-dinh") form.bang.value = q;
+  syncBoard();
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = function (n) { return (form[n] && form[n].value || "").trim(); };
+    var camKet = Array.prototype.map.call(form.querySelectorAll('input[name="camKet"]:checked'), function (x) { return x.value; });
+    var data = {
+      bang: bang(), tenDoi: v("tenDoi"), loaiHinh: bang() === "chuyen-nghiep" ? ((form.querySelector('input[name="loaiHinh"]:checked') || {}).value || "") : "",
+      doiTruong: v("doiTruong"), namSinh: v("namSinh"), ngheNghiep: v("ngheNghiep"), dienThoai: v("dienThoai"), email: v("email"),
+      soThanhVien: v("soThanhVien"), doTuoi: v("doTuoi"), diaChi: v("diaChi"), quanHuyen: v("quanHuyen"), tinhThanh: v("tinhThanh"),
+      monAn: v("monAn"), yTuong: v("yTuong"), camKet: camKet, website: v("website")
+    };
+    var miss = [];
+    if (!data.tenDoi) miss.push(LABELS[data.bang].team.toLowerCase());
+    if (!data.doiTruong) miss.push("họ tên đội trưởng");
+    if (data.dienThoai.replace(/[^0-9]/g, "").length < 10) miss.push("điện thoại (10 số)");
+    if (!data.soThanhVien) miss.push("số thành viên");
+    if (!data.diaChi) miss.push("địa chỉ");
+    if (!data.tinhThanh) miss.push("tỉnh/thành");
+    if (!data.monAn) miss.push("món ăn");
+    if (!data.yTuong) miss.push("ý tưởng món ăn");
+    if (camKet.length < 3) miss.push("đủ 3 cam kết");
+    if (data.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email)) miss.push("email đúng định dạng");
+    if (miss.length) { $("#err").textContent = "Vui lòng điền/chọn: " + miss.join(", ") + "."; return; }
+    $("#err").textContent = ""; var btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "Đang gửi…";
+    fetch("api.php?action=veganchef", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().catch(function () { return { error: "Lỗi máy chủ (" + r.status + ")" }; }).then(function (d) { if (!r.ok || d.error) throw new Error(d.error || "Có lỗi, vui lòng thử lại."); return d; }); })
+      .then(function (d) {
+        form.hidden = true; $("#done").hidden = false; $("#doneCode").textContent = d.ma;
+        if (d.cu) $("#doneText").textContent = "Số điện thoại này đã đăng ký bảng thi này trước đó, thông tin đã được cập nhật theo lần gửi mới nhất. Ban Tổ chức sẽ liên hệ đội trưởng để xác nhận.";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      })
+      .catch(function (err) { $("#err").textContent = err.message; })
+      .then(function () { btn.disabled = false; btn.textContent = "Gửi đăng ký dự thi"; });
+  });
+
+  fetch("data/content.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (c) {
+    var vc = c.veganChef || {}, lh = c.lienHe || {};
+    if (vc.mo === false) { form.hidden = true; $("#closed").hidden = false; }
+    if (vc.hanDangKy) $("#hanDK").textContent = vc.hanDangKy;
+    if (vc.ngayThi) $("#ngayThi").textContent = vc.ngayThi;
+    if (lh.hotline) { $("#hotline").textContent = lh.hotline; $("#hotline").href = "tel:" + String(lh.hotline).replace(/[^0-9+]/g, ""); }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
