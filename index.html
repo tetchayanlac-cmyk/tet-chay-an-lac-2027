@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="vi">
 <head>
   <meta charset="utf-8">
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261211a">
-  <link rel="stylesheet" href="modules.css?v=20261211a">
+  <link rel="stylesheet" href="modules.css?v=20261211b">
 </head>
 <body>
 
@@ -38,6 +38,7 @@
       <a href="#cac-ky">Các kỳ</a>
       <a href="#don-vi">Đơn vị</a>
       <a href="#tin-tuc" id="nav-news" hidden>Tin tức</a>
+      <a href="#vegan-chef">Vegan Chef</a>
       <a href="#dang-ky" class="btn btn-sm btn-accent">Đăng ký</a>
     </nav>
   </div>
@@ -499,6 +500,38 @@
   </div>
 </section>
 
+<!-- CUỘC THI VEGAN CHEF -->
+<section id="vegan-chef" class="section vc-home">
+  <div class="container">
+    <div class="vc-head">
+      <p class="eyebrow">Cuộc thi ẩm thực chay</p>
+      <h2>Vegan Chef 2026 · Hội đồng Giám khảo</h2>
+      <p class="lead">Ngày thi <b id="vc-ngay-thi">25/12/2026</b> tại Công viên Hòa Bình, Hà Nội. Hạn đăng ký <b id="vc-han">12 – 18/12/2026</b>.</p>
+    </div>
+    <a class="vc-banner" href="data/hinh/banner-giam-khao-vegan-chef.webp" target="_blank" rel="noopener">
+      <img src="data/hinh/banner-giam-khao-vegan-chef.webp"
+           srcset="data/hinh/banner-giam-khao-vegan-chef-1000.webp 1000w, data/hinh/banner-giam-khao-vegan-chef.webp 2000w"
+           sizes="(max-width: 1100px) 100vw, 1100px" width="2000" height="1429" loading="lazy"
+           alt="Hội đồng Giám khảo cuộc thi Vegan Chef: Trưởng ban Chuyên gia Ẩm thực Nguyễn Thường Quân; Chef Ngô Văn Tân, Chef Lê Hoàng Kha, Chef Q Bùi Ngọc Quỳnh, Bà Bùi Thanh Hải">
+    </a>
+    <div class="vc-boards" id="vc-boards">
+      <a class="vc-board" href="vegan-chef.html?bang=gia-dinh">
+        <span class="vc-tag">🏡 Bảng thi</span>
+        <h3>Bếp Chay Gia đình</h3>
+        <p>Dành cho người yêu thích nấu ăn tại gia đình, không hành nghề đầu bếp chuyên nghiệp.</p>
+        <span class="btn btn-accent">Đăng ký dự thi →</span>
+      </a>
+      <a class="vc-board" href="vegan-chef.html?bang=chuyen-nghiep">
+        <span class="vc-tag">👨‍🍳 Bảng thi</span>
+        <h3>Bếp Chay Chuyên nghiệp</h3>
+        <p>Dành cho đầu bếp, học viên bếp, nhà hàng, cơ sở ẩm thực chay hoặc nhóm có kinh nghiệm.</p>
+        <span class="btn btn-accent">Đăng ký dự thi →</span>
+      </a>
+    </div>
+    <p class="vc-closed" id="vc-closed" hidden>Cuộc thi đã đóng đăng ký. Cảm ơn các đội thi đã quan tâm!</p>
+  </div>
+</section>
+
 </main>
 
 <footer class="site-footer">
@@ -516,6 +549,6 @@
 </footer>
 
 <script src="script.js?v=20261211a"></script>
-<script src="site-data.js?v=20261211a"></script>
+<script src="site-data.js?v=20261211b"></script>
 </body>
 </html>

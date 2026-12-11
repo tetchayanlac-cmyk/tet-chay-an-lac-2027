@@ -57,6 +57,12 @@
     if (lh.diaChi) items.push('<li><b>' + (lh.diaChiGiaoDich ? 'Địa điểm sự kiện' : 'Địa chỉ') + ':</b> ' + esc(lh.diaChi) + '</li>');
     if (items.length && $('#contact-list')) $('#contact-list').innerHTML = items.join('');
 
+    // Cuộc thi Vegan Chef (khu cuối trang chủ)
+    var vc = c.veganChef || {};
+    setText('#vc-han', vc.hanDangKy);
+    setText('#vc-ngay-thi', vc.ngayThi);
+    if (vc.mo === false && $('#vc-boards')) { $('#vc-boards').hidden = true; $('#vc-closed').hidden = false; }
+
     // Các kênh mạng xã hội (bỏ qua link về chính website này)
     var socials = list(lh.mangXaHoi).filter(function (s) {
       var u = safeUrl(s.url);
