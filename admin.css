@@ -216,3 +216,6 @@ input[type=color] { width: 64px; height: 38px; padding: 2px; border: 1px solid v
 .draw-stage:fullscreen .draw-title { font-size: 3vh; }
 .draw-stage:fullscreen .draw-who { font-size: 5vh; }
 .ci-win td { background: #fff7e6; }
+
+.gf-ok { color: #3f7d1d; }
+.gf-bad { color: #b06a00; cursor: help; }

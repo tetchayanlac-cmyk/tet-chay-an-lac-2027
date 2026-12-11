@@ -240,7 +240,8 @@
     $('#vc-table tbody').innerHTML = rows.length ? rows.map(function (x) {
       var addr = [x.diaChi, x.quanHuyen, x.tinhThanh].filter(Boolean).join(', ');
       return '<tr class="' + (x.trangThai === 'huy' ? 'muted' : '') + '">' +
-        '<td class="nowrap"><b>' + esc(x.ma) + '</b><br><small>' + esc(VC_BANG[x.bang] || x.bang) + '</small><br><small>' + esc(fmtTime(x.thoiGian)) + '</small></td>' +
+        '<td class="nowrap"><b>' + esc(x.ma) + '</b><br><small>' + esc(VC_BANG[x.bang] || x.bang) + '</small><br><small>' + esc(fmtTime(x.thoiGian)) + '</small><br>' +
+          (x.googleForm === 'ok' ? '<small class="gf-ok">✓ Đã sang Google Form</small>' : '<small class="gf-bad" title="' + esc(x.googleForm || 'Chưa gửi') + '">⚠ Chưa sang Google Form</small>') + '</td>' +
         '<td><b>' + esc(x.tenDoi) + '</b>' + (x.loaiHinh ? '<br><small>' + esc(x.loaiHinh) + '</small>' : '') + '<br><small>' + esc(addr) + '</small></td>' +
         '<td>' + esc(x.doiTruong) + (x.namSinh ? ' (' + esc(x.namSinh) + ')' : '') + '<br><a href="tel:' + esc(x.dienThoai) + '">' + esc(x.dienThoai) + '</a>' +
           (x.email ? '<br><a href="mailto:' + esc(x.email) + '">' + esc(x.email) + '</a>' : '') + (x.ngheNghiep ? '<br><small>' + esc(x.ngheNghiep) + '</small>' : '') + '</td>' +
@@ -257,6 +258,17 @@
   }
   ['#vc-q', '#vc-bang', '#vc-status'].forEach(function (s) { $(s).addEventListener('input', renderVc); });
   $('#vc-reload').addEventListener('click', loadVc);
+  $('#vc-resend').addEventListener('click', function () {
+    var ids = VC.items.filter(function (x) { return x.googleForm !== 'ok'; }).map(function (x) { return x.id; });
+    if (!ids.length) { toast('Tất cả phiếu đã có trên Google Form.'); return; }
+    var btn = this; btn.disabled = true;
+    api('veganchef-resend', { method: 'POST', type: 'application/json', body: JSON.stringify({ ids: ids }) }).then(function (d) {
+      var r = d.ketQua || {}, ok = Object.keys(r).filter(function (k) { return r[k] === 'ok'; }).length, fail = Object.keys(r).length - ok;
+      var firstErr = Object.keys(r).map(function (k) { return r[k]; }).filter(function (v) { return v !== 'ok'; })[0];
+      toast('Đã gửi ' + ok + ' phiếu sang Google Form' + (fail ? '; ' + fail + ' phiếu lỗi: ' + String(firstErr).replace(/^loi: /, '') : '.'), !!fail);
+      return loadVc();
+    }).catch(function (err) { toast(err.message, true); }).then(function () { btn.disabled = false; });
+  });
   $('#vc-table').addEventListener('change', function (e) {
     var st = e.target.closest('[data-vc-st]'), nt = e.target.closest('[data-vc-note]');
     if (st) vcUpdate({ id: st.dataset.vcSt, trangThai: st.value }, 'Đã cập nhật trạng thái.').then(loadVc);

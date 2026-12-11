@@ -153,6 +153,40 @@ function withFile(string $file, callable $fn) {
   fclose($fp);
   return $result;
 }
+// Gửi thêm một bản phiếu Vegan Chef sang Google Form của Ban Tổ chức (để bảng tính Google vẫn đủ đội).
+const GFORM = [
+  'gia-dinh' => '1FAIpQLScutaq-m04ARRw0w8ZIKojNeK7muh_10CuuVGSZAsyPaF6Dbw',
+  'chuyen-nghiep' => '1FAIpQLSeGxeDZhlo_rUBJrIMPd0Sg1hCL7LXfwrUO_j5lSdDQefHlUQ',
+];
+const GFORM_CAMKET = [
+  'the-le' => 'Đã đọc và đồng ý với thể lệ cuộc thi Vegan Chef',
+  'nguyen-lieu' => 'Cam kết sử dụng nguyên liệu chay, an toàn và phù hợp quy định của cuộc thi',
+  'hinh-anh' => 'Đồng ý cho BTC sử dụng hình ảnh, thông tin của đội thi cho mục đích truyền thông của cuộc thi',
+];
+function sendToGoogleForm(array $x): string {
+  $id = GFORM[$x['bang']] ?? null;
+  if (!$id || !function_exists('curl_init')) return 'loi: không cấu hình';
+  $f = [
+    'entry.877086558' => $x['tenDoi'], 'entry.1498135098' => $x['doiTruong'], 'entry.771369323' => $x['namSinh'],
+    'entry.1012153702' => $x['ngheNghiep'], 'entry.1173913880' => $x['dienThoai'], 'entry.907188876' => $x['email'],
+    'entry.1159846484' => $x['soThanhVien'], 'entry.1722423622' => $x['doTuoi'], 'entry.677230470' => $x['diaChi'],
+    'entry.1152484489' => $x['quanHuyen'], 'entry.1055436696' => $x['tinhThanh'],
+    'entry.1879087818' => $x['monAn'], 'entry.1869034279' => $x['yTuong'], 'pageHistory' => '0,1,2', 'fvv' => '1',
+  ];
+  if ($x['bang'] === 'chuyen-nghiep' && $x['loaiHinh'] !== '') $f['entry.1894159055'] = $x['loaiHinh'];
+  $body = http_build_query($f);
+  foreach ($x['camKet'] ?? [] as $k) if (isset(GFORM_CAMKET[$k])) $body .= '&' . http_build_query(['entry.951686536' => GFORM_CAMKET[$k]]);
+  $ch = curl_init("https://docs.google.com/forms/d/e/$id/formResponse");
+  curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12,
+    CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_USERAGENT => 'Mozilla/5.0 (tetchayanlac.com)']);
+  $html = curl_exec($ch);
+  $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+  curl_close($ch);
+  if ($html === false) return 'loi: không kết nối được Google';
+  if ($code === 200) return 'ok';
+  if ($code === 401) return 'loi: Google Form đang bắt đăng nhập (tắt "Giới hạn 1 câu trả lời" trong cài đặt form)';
+  return 'loi: Google trả mã ' . $code;
+}
 function rateLimited(string $ip, int $max = 5): bool {
   $file = PRIV . '/rate.json';
   $now = time();
@@ -405,11 +439,30 @@ switch ($action) {
       $list[] = ['id' => bin2hex(random_bytes(6)), 'ma' => $ma, 'thoiGian' => date('c')] + $rec + ['trangThai' => 'moi', 'ghiChu' => ''];
       return [$list, ['ma' => $ma, 'cu' => false]];
     });
+    $gf = sendToGoogleForm($rec);
+    withFile(VEGANCHEF, function ($list) use ($res, $gf) {
+      foreach ($list as $i => $x) if ($x['ma'] === $res['ma']) { $list[$i]['googleForm'] = $gf; $list[$i]['googleFormLuc'] = date('c'); }
+      return [$list, null];
+    });
     out(200, ['ok' => true] + $res);
 
   case 'veganchef-list':
     requireAdmin('dang-ky');
     out(200, ['items' => readJson(VEGANCHEF)]);
+
+  case 'veganchef-resend':
+    requireMethod('POST');
+    requireAdmin('dang-ky');
+    $in = json_decode(body(2000), true) ?: [];
+    $ids = (array)($in['ids'] ?? []);
+    $items = array_values(array_filter(readJson(VEGANCHEF), function ($x) use ($ids) { return in_array($x['id'], $ids, true); }));
+    $done = [];
+    foreach ($items as $x) $done[$x['id']] = sendToGoogleForm($x);
+    withFile(VEGANCHEF, function ($list) use ($done) {
+      foreach ($list as $i => $x) if (isset($done[$x['id']])) { $list[$i]['googleForm'] = $done[$x['id']]; $list[$i]['googleFormLuc'] = date('c'); }
+      return [$list, null];
+    });
+    out(200, ['ok' => true, 'ketQua' => $done]);
 
   case 'veganchef-update':
     requireMethod('POST');
