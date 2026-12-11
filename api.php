@@ -405,6 +405,7 @@ switch ($action) {
     if (!is_array($in)) out(400, ['error' => 'Dữ liệu không hợp lệ']);
     if (!empty($in['website'])) out(200, ['ok' => true, 'ma' => '---']); // bẫy bot
     $content = json_decode((string)@file_get_contents(DATA . '/content.json'), true) ?: [];
+    if (($content['veganChef']['hien'] ?? true) === false) out(403, ['error' => 'Cuộc thi hiện chưa mở đăng ký']);
     if (($content['veganChef']['mo'] ?? true) === false) out(403, ['error' => 'Đã hết hạn đăng ký cuộc thi']);
     $t = function (string $k, int $n) use ($in): string { return mb_substr(trim((string)($in[$k] ?? '')), 0, $n); };
     $bang = ($in['bang'] ?? '') === 'chuyen-nghiep' ? 'chuyen-nghiep' : 'gia-dinh';

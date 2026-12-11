@@ -205,7 +205,11 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
 
   fetch("data/content.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (c) {
     var vc = c.veganChef || {}, lh = c.lienHe || {};
-    if (vc.mo === false) { form.hidden = true; $("#closed").hidden = false; }
+    if (vc.hien === false) {
+      form.hidden = true; $("#closed").hidden = false;
+      $("#closed h2").textContent = "Cuộc thi hiện chưa mở đăng ký";
+      $("#closed p").firstChild.textContent = "Thông tin cuộc thi sẽ được Ban Tổ chức công bố sau. Cần hỗ trợ, vui lòng liên hệ hotline ";
+    } else if (vc.mo === false) { form.hidden = true; $("#closed").hidden = false; }
     if (vc.hanDangKy) $("#hanDK").textContent = vc.hanDangKy;
     if (vc.ngayThi) $("#ngayThi").textContent = vc.ngayThi;
     if (lh.hotline) { $("#hotline").textContent = lh.hotline; $("#hotline").href = "tel:" + String(lh.hotline).replace(/[^0-9+]/g, ""); }

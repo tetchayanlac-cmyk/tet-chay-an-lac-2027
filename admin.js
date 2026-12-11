@@ -854,6 +854,7 @@
     var c = S.content;
     ['hero', 'gioiThieu', 'toChuc', 'tongQuan', 'banDo', 'soDo', 'hoatDong', 'tieuChi', 'cacKy', 'doiTac', 'checkIn', 'veganChef'].forEach(function (k) { if (!c[k] || typeof c[k] !== 'object') c[k] = {}; });
     if (!Array.isArray(c.doiTac.nhom)) c.doiTac.nhom = [];
+    if (c.veganChef.hien === undefined) c.veganChef.hien = true;
     if (!c.lienHe || typeof c.lienHe !== 'object') c.lienHe = {};
     if (!Array.isArray(c.lienHe.mangXaHoi)) c.lienHe.mangXaHoi = [];
     ['phanKhu', 'sanKhau', 'mucTuyChinh', 'lichTrinh'].forEach(function (k) { if (!Array.isArray(c[k])) c[k] = []; });
@@ -932,8 +933,10 @@
       listEditor('mucTuyChinh', 'custom', [['Tiêu đề', 'tieuDe'], ['Dòng chữ nhỏ phía trên', 'nhan'], ['Tên trên menu (không bắt buộc)', 'menu'],
         ['Nội dung', 'moTa', { rows: 4 }], ['Danh sách', 'dong', { type: 'lines', rows: 3 }], ['Chữ trên nút', 'nutChu', { ph: 'Xem thêm' }],
         ['Link của nút (không bắt buộc)', 'lienKet', { ph: 'https://… hoặc #dang-ky' }], ['Tạm ẩn mục này', 'an', { type: 'bool' }]], '+ Thêm mục mới', function (m) { return (m.an ? '(ẩn) ' : '') + (m.tieuDe || 'Mục mới'); })]);
-    parts.push(['vegan-chef', 'Cuộc thi Vegan Chef', 'Trang vegan-chef.html: đóng/mở đăng ký, hạn đăng ký, ngày thi',
-      '<p class="hint">Phiếu đăng ký: <a href="vegan-chef.html" target="_blank" rel="noopener">vegan-chef.html</a>. Danh sách đội ở mục <b>Thi Vegan Chef</b>.</p><div class="grid">' +
+    parts.push(['vegan-chef', (c.veganChef.hien === false ? '(đang ẩn) ' : '') + 'Cuộc thi Vegan Chef', 'Ẩn/hiện cuộc thi trên website, đóng/mở đăng ký, hạn đăng ký, ngày thi',
+      '<p class="hint">Phiếu đăng ký: <a href="vegan-chef.html" target="_blank" rel="noopener">vegan-chef.html</a>. Danh sách đội ở mục <b>Thi Vegan Chef</b>.</p>' +
+      '<p class="hint"><b>Hiện cuộc thi trên website</b>: bỏ tích rồi bấm Lưu thì ẩn toàn bộ cuộc thi (khu Vegan Chef cuối trang chủ, mục trên menu, ô giới thiệu ở phần Hoạt động, lựa chọn trong ô đăng ký) và trang đăng ký thi không nhận phiếu. Tích lại rồi Lưu là hiện lại như cũ. Danh sách đội đã đăng ký vẫn giữ nguyên.</p><div class="grid">' +
+      fld('Hiện cuộc thi trên website', 'veganChef.hien', { type: 'bool' }) +
       fld('Mở nhận đăng ký', 'veganChef.mo', { type: 'bool' }) + fld('Thời hạn đăng ký', 'veganChef.hanDangKy', { ph: '12 – 18/12/2026' }) +
       fld('Ngày thi', 'veganChef.ngayThi', { ph: '25/12/2026' }) + '</div>']);
     parts.push(['check-in', 'Check-in nhận quà', 'Trang checkin.html: đóng/mở, thể lệ, giờ quay số, nội dung mẫu',

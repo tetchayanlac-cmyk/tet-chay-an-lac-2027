@@ -62,6 +62,15 @@
     setText('#vc-han', vc.hanDangKy);
     setText('#vc-ngay-thi', vc.ngayThi);
     if (vc.mo === false && $('#vc-boards')) { $('#vc-boards').hidden = true; $('#vc-closed').hidden = false; }
+    if (vc.hien === false) { // Quản trị tắt "Hiện cuộc thi trên website": ẩn mọi chỗ nói về cuộc thi
+      ['#vegan-chef', '#nau-an', '#vc-hint', 'a[href="#vegan-chef"]'].forEach(function (s) {
+        document.querySelectorAll(s).forEach(function (el) { el.hidden = true; el.style.display = 'none'; });
+      });
+      var opt = document.querySelector('#interest option[value="nau-an"]');
+      if (opt) { if (opt.selected) opt.parentNode.value = 'gian-hang'; opt.remove(); }
+      var pair = document.querySelector('.activity-pair');
+      if (pair) pair.style.gridTemplateColumns = '1fr';
+    }
 
     // Các kênh mạng xã hội (bỏ qua link về chính website này)
     var socials = list(lh.mangXaHoi).filter(function (s) {
