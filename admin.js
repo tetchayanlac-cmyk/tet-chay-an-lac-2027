@@ -892,6 +892,7 @@
     ['hero', 'gioiThieu', 'toChuc', 'tongQuan', 'banDo', 'soDo', 'hoatDong', 'tieuChi', 'cacKy', 'doiTac', 'checkIn', 'veganChef'].forEach(function (k) { if (!c[k] || typeof c[k] !== 'object') c[k] = {}; });
     if (!Array.isArray(c.doiTac.nhom)) c.doiTac.nhom = [];
     if (c.veganChef.hien === undefined) c.veganChef.hien = true;
+    if (!c.veganChef.quyChe || typeof c.veganChef.quyChe !== 'object') c.veganChef.quyChe = { hien: false, file: '' };
     if (!c.taiTro || typeof c.taiTro !== 'object') c.taiTro = {};
     if (c.taiTro.hien === undefined) c.taiTro.hien = true;
     if (!c.lienHe || typeof c.lienHe !== 'object') c.lienHe = {};
@@ -981,7 +982,12 @@
       fld('Hiện cuộc thi trên website', 'veganChef.hien', { type: 'bool' }) +
       fld('Mở nhận đăng ký', 'veganChef.mo', { type: 'bool' }) + fld('Thời hạn đăng ký (chữ hiện trên web)', 'veganChef.hanDangKy', { ph: 'trước 17:00 ngày 20/12/2026' }) +
       fld('Tự đóng đăng ký lúc', 'veganChef.hanCuoi', { ph: '2026-12-20 17:00 (để trống nếu không tự đóng)' }) +
-      fld('Ngày thi', 'veganChef.ngayThi', { ph: '25/12/2026' }) + '</div>']);
+      fld('Ngày thi', 'veganChef.ngayThi', { ph: '25/12/2026' }) + '</div>' +
+      '<h4>Quy chế cuộc thi</h4><p class="hint">Tải file Quy chế (PDF hoặc Word) lên, tích <b>Hiện quy chế trên website</b> rồi bấm Lưu: website hiện nút xem/tải Quy chế ở khu Vegan Chef trang chủ và trang đăng ký thi. Bỏ tích rồi Lưu là ẩn hết các nút đó (file vẫn giữ trên máy chủ). Nên dùng PDF để người xem mở được ngay trên điện thoại.</p>' +
+      '<div class="grid">' + fld('Hiện quy chế trên website', 'veganChef.quyChe.hien', { type: 'bool' }) +
+      '<div class="img-field"><span class="lbl">File Quy chế đang dùng</span>' +
+      (getPath(S.content, 'veganChef.quyChe.file') ? '<a href="' + esc(getPath(S.content, 'veganChef.quyChe.file')) + '" target="_blank" rel="noopener">' + esc(getPath(S.content, 'veganChef.quyChe.file').split('/').pop()) + '</a>' : '<span class="hint">Chưa có file</span>') +
+      '<label class="btn btn-sm">Tải file Quy chế lên<input type="file" accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" data-upload-doc="veganChef.quyChe.file" hidden></label></div></div>']);
     parts.push(['check-in', 'Check-in nhận quà', 'Trang checkin.html: đóng/mở, thể lệ, giờ quay số, nội dung mẫu',
       '<p class="hint">Khách quét QR mở <a href="checkin.html" target="_blank" rel="noopener">checkin.html</a>. Danh sách và quay số ở mục <b>Check-in &amp; quay số</b>.</p><div class="grid">' +
       fld('Mở nhận check-in', 'checkIn.mo', { type: 'bool' }) + fld('Giờ quay số', 'checkIn.gioQuay', { ph: 'vd: 16:00 và 20:00 mỗi ngày' }) + '</div>' +
@@ -1006,6 +1012,22 @@
     $('#content-form').innerHTML = h;
   }
   // Tải ảnh (ví dụ ảnh sơ đồ) lên máy chủ ngay khi chọn file
+  // Tải tài liệu (Quy chế…) lên máy chủ ngay khi chọn file
+  $('#content-form').addEventListener('change', function (e) {
+    var el = e.target, path = el.dataset.uploadDoc;
+    if (!path || !el.files || !el.files[0]) return;
+    var file = el.files[0]; el.value = '';
+    var ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (['pdf', 'docx', 'doc'].indexOf(ext) < 0) { toast('Chỉ nhận file PDF hoặc Word (.pdf, .docx, .doc).', true); return; }
+    if (file.size > 20000000) { toast('File quá lớn (tối đa 20 MB).', true); return; }
+    var name = 'quy-che-vegan-chef-' + Date.now().toString(36) + '.' + ext;
+    toast('Đang tải file lên…');
+    api('upload-tai-lieu', { method: 'POST', query: { name: name }, type: 'application/octet-stream', body: file }).then(function (r) {
+      setPath(S.content, path, r.file);
+      setDirty('content', true); renderContent();
+      toast('Đã tải file Quy chế lên. Tích “Hiện quy chế trên website” (nếu muốn hiện) rồi bấm “Lưu & xuất bản”.');
+    }).catch(function (err) { toast('Chưa tải được file: ' + err.message, true); });
+  });
   $('#content-form').addEventListener('change', function (e) {
     var el = e.target, path = el.dataset.upload;
     if (!path || !el.files || !el.files[0]) return;

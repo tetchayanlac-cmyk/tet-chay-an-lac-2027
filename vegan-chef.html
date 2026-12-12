@@ -89,9 +89,9 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
 <main class="wrap">
   <section class="card intro">
     <p>Cuộc thi Bếp Chay An Lạc VEGAN CHEF 2026 tôn vinh kỹ thuật nghề bếp, sự sáng tạo và bản sắc ẩm thực chay, kết nối đầu bếp chuyên nghiệp, người yêu nấu ăn và các gia đình. Mỗi đội thực hiện <b>02 món: 01 món chính và 01 món tráng miệng</b>, chế biến trực tiếp tại Công viên Hòa Bình, Hà Nội. Tổng tiền thưởng <b>9.000.000đ</b> cùng cúp, giấy chứng nhận và quà tặng.</p>
-    <div class="rule"><b>📄 Vui lòng đọc kỹ Quy chế cuộc thi trước khi đăng ký.</b>
-      <a class="view" href="quy-che-vegan-chef.html" target="_blank" rel="noopener">Xem Quy chế</a>
-      <a class="dl" href="tai-lieu/Quy-che-Vegan-Chef-2026.docx" download>⬇️ Tải file Word</a></div>
+    <div class="rule" id="qcBox" hidden><b>📄 Vui lòng đọc kỹ Quy chế cuộc thi trước khi đăng ký.</b>
+      <a class="view qc-link" id="qcXem" href="#" target="_blank" rel="noopener">Xem Quy chế</a>
+      <a class="dl" id="qcTai" href="#" download>⬇️ Tải Quy chế</a></div>
   </section>
 
   <section class="card closed" id="closed" hidden>
@@ -105,7 +105,7 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
     <p>Mã hồ sơ của đội:</p>
     <div class="code" id="doneCode"></div>
     <p id="doneText">Ban Tổ chức sẽ kiểm tra hồ sơ, liên hệ trưởng đội khi cần bổ sung và thông báo danh sách đội được chọn, số báo danh, vị trí bàn thi, giờ có mặt.</p>
-    <p><a href="quy-che-vegan-chef.html">📄 Xem lại Quy chế</a> · <a href="index.html">← Về trang Tết Chay An Lạc</a></p>
+    <p><a class="qc-link" href="#" hidden>📄 Xem lại Quy chế ·</a> <a href="index.html">← Về trang Tết Chay An Lạc</a></p>
   </section>
 
   <form class="card" id="form" novalidate>
@@ -145,7 +145,7 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
 
     <h3 class="sec">6. Cam kết của đội thi <span class="req">*</span></h3>
     <div class="commit">
-      <label><input type="checkbox" name="camKet" value="quy-che"> <span>Đội đã đọc, hiểu và đồng ý tuân thủ <a href="quy-che-vegan-chef.html" target="_blank" rel="noopener">Quy chế Cuộc thi Bếp Chay An Lạc VEGAN CHEF 2026</a>.</span></label>
+      <label><input type="checkbox" name="camKet" value="quy-che"> <span>Đội đã đọc, hiểu và đồng ý tuân thủ <a class="qc-text" target="_blank" rel="noopener">Quy chế Cuộc thi Bếp Chay An Lạc VEGAN CHEF 2026</a>.</span></label>
       <label><input type="checkbox" name="camKet" value="nguyen-lieu"> <span>Cam kết món dự thi hoàn toàn từ nguyên liệu thực vật; chỉ sơ chế trước trong phạm vi cho phép (Điều 10); chịu trách nhiệm về nguồn gốc, chất lượng nguyên liệu và tính trung thực của thông tin đăng ký.</span></label>
       <label><input type="checkbox" name="camKet" value="hinh-anh"> <span>Đồng ý để Ban Tổ chức ghi hình, chụp ảnh và sử dụng hình ảnh, tên, công thức, câu chuyện món ăn của đội cho mục đích truyền thông Cuộc thi (Điều 24).</span></label>
     </div>
@@ -154,7 +154,7 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
     <button class="btn" type="submit" id="submitBtn">Gửi đăng ký dự thi</button>
   </form>
 
-  <p class="foot">Hỗ trợ: <a href="tel:0903404504" id="hotline">090 340 45 04</a> · <a href="mailto:tetchayanlac@gmail.com">tetchayanlac@gmail.com</a> · <a href="quy-che-vegan-chef.html">Quy chế cuộc thi</a></p>
+  <p class="foot">Hỗ trợ: <a href="tel:0903404504" id="hotline">090 340 45 04</a> · <a href="mailto:tetchayanlac@gmail.com">tetchayanlac@gmail.com</a><span class="qc-link" hidden> · <a href="#">Quy chế cuộc thi</a></span></p>
 </main>
 
 <datalist id="roles"><option value="Trưởng đội"><option value="Bếp chính"><option value="Phụ bếp"><option value="Sơ chế"><option value="Trình bày món"><option value="Người giám hộ"></datalist>
@@ -294,6 +294,18 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
     } else if (vc.mo === false || hetHan(vc.hanCuoi)) { form.hidden = true; $("#closed").hidden = false; }
     if (vc.hanDangKy) $("#hanDK").textContent = vc.hanDangKy;
     if (vc.ngayThi) $("#ngayThi").textContent = vc.ngayThi;
+    // Quy chế: chỉ hiện khi quản trị bật và đã tải file lên
+    var qc = vc.quyChe || {}, f = qc.hien === true && /^data\/tai-lieu\/[a-z0-9-]+\.(pdf|docx|doc)$/.test(qc.file || "") ? qc.file : "";
+    if (f) {
+      document.querySelectorAll(".qc-link, .qc-text").forEach(function (el) {
+        var a = el.tagName === "A" ? el : el.querySelector("a");
+        if (a) a.href = f;
+        el.hidden = false;
+      });
+      $("#qcTai").href = f; $("#qcTai").setAttribute("download", "Quy-che-Vegan-Chef-2026." + f.split(".").pop());
+      if (!/\.pdf$/.test(f)) $("#qcXem").hidden = true;
+      $("#qcBox").hidden = false;
+    }
     if (lh.hotline) { $("#hotline").textContent = lh.hotline; $("#hotline").href = "tel:" + String(lh.hotline).replace(/[^0-9+]/g, ""); }
   }).catch(function () {});
 })();

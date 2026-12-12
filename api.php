@@ -355,6 +355,20 @@ switch ($action) {
     writeAtomic(DATA . "/$dir/$name", $bytes);
     out(200, ['ok' => true]);
 
+  case 'upload-tai-lieu': // Tài liệu công khai (Quy chế cuộc thi…): PDF hoặc Word, lưu ở data/tai-lieu/
+    requireMethod('POST');
+    requireAdmin('noi-dung');
+    $name = (string)($_GET['name'] ?? '');
+    if (!preg_match('/^[a-z0-9][a-z0-9-]{0,80}\.(pdf|docx|doc)$/', $name)) out(400, ['error' => 'Chỉ nhận file PDF hoặc Word (.pdf, .docx, .doc)']);
+    $bytes = body(20000000);
+    $ext = pathinfo($name, PATHINFO_EXTENSION);
+    $magic = ['pdf' => "%PDF-", 'docx' => "PK\x03\x04", 'doc' => "\xD0\xCF\x11\xE0"][$ext];
+    if (strncmp($bytes, $magic, strlen($magic)) !== 0) out(400, ['error' => 'File không đúng định dạng ' . strtoupper($ext)]);
+    $dir = DATA . '/tai-lieu';
+    if (!is_dir($dir) && !mkdir($dir, 0755, true)) out(500, ['error' => 'Không tạo được thư mục data/tai-lieu']);
+    writeAtomic("$dir/$name", $bytes);
+    out(200, ['ok' => true, 'file' => "data/tai-lieu/$name"]);
+
   case 'delete-file':
     requireMethod('POST');
     requireAdmin(FOLDER_PERM[(string)($_GET['folder'] ?? '')] ?? 'noi-dung');

@@ -61,6 +61,14 @@
     var vc = c.veganChef || {};
     setText('#vc-han', vc.hanDangKy);
     setText('#vc-ngay-thi', vc.ngayThi);
+    // Quy chế: chỉ hiện khi quản trị bật "Hiện quy chế trên website" và đã tải file lên
+    var qc = vc.quyChe || {}, qcFile = qc.hien === true && /^data\/tai-lieu\/[a-z0-9-]+\.(pdf|docx|doc)$/.test(qc.file || '') ? qc.file : '';
+    if (qcFile && $('#vc-rule')) {
+      var isPdf = /\.pdf$/.test(qcFile);
+      $('#vc-qc-xem').href = qcFile; $('#vc-qc-xem').hidden = !isPdf; if (!isPdf) $('#vc-qc-xem').style.display = 'none';
+      $('#vc-qc-tai').href = qcFile; $('#vc-qc-tai').setAttribute('download', 'Quy-che-Vegan-Chef-2026.' + qcFile.split('.').pop());
+      $('#vc-rule').hidden = false;
+    }
     if (vc.mo === false && $('#vc-boards')) { $('#vc-boards').hidden = true; $('#vc-closed').hidden = false; }
     if (vc.hien === false) { // Quản trị tắt "Hiện cuộc thi trên website": ẩn mọi chỗ nói về cuộc thi
       ['#vegan-chef', '#nau-an', '#vc-hint', 'a[href="#vegan-chef"]'].forEach(function (s) {
