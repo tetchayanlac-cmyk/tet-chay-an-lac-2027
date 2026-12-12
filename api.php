@@ -471,7 +471,10 @@ switch ($action) {
     if (!preg_match('/^0[0-9]{9}$/', $sdt)) $miss[] = 'điện thoại 10 số';
     if (!filter_var($rec['email'], FILTER_VALIDATE_EMAIL)) $miss[] = 'email đúng định dạng';
     if ($rec['thietBi'] === '') $miss[] = 'danh mục thiết bị điện';
-    if (count($rec['camKet']) < 3) $miss[] = 'đủ 3 cam kết';
+    // Cam kết "đã đọc Quy chế" chỉ bắt buộc khi Quy chế đang hiện trên website
+    $qcCfg = $vcCfg['quyChe'] ?? [];
+    $canKet = ($qcCfg['hien'] ?? false) === true && trim((string)($qcCfg['file'] ?? '')) !== '' ? ['quy-che', 'nguyen-lieu', 'hinh-anh'] : ['nguyen-lieu', 'hinh-anh'];
+    if (array_diff($canKet, $rec['camKet'])) $miss[] = 'đủ ' . count($canKet) . ' cam kết';
     if ($miss) out(400, ['error' => 'Vui lòng điền/chọn: ' . implode('; ', array_unique($miss))]);
     if (rateLimited('veganchef:' . (string)($_SERVER['REMOTE_ADDR'] ?? ''), 10)) out(429, ['error' => 'Bạn gửi quá nhiều lần, vui lòng thử lại sau ít phút']);
     $res = withFile(VEGANCHEF, function ($list) use ($rec, $anhMoi) {

@@ -145,7 +145,7 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
 
     <h3 class="sec">6. Cam kết của đội thi <span class="req">*</span></h3>
     <div class="commit">
-      <label><input type="checkbox" name="camKet" value="quy-che"> <span>Đội đã đọc, hiểu và đồng ý tuân thủ <a class="qc-text" target="_blank" rel="noopener">Quy chế Cuộc thi Bếp Chay An Lạc VEGAN CHEF 2026</a>.</span></label>
+      <label id="ckQuyChe" hidden><input type="checkbox" name="camKet" value="quy-che"> <span>Đội đã đọc, hiểu và đồng ý tuân thủ <a class="qc-text" target="_blank" rel="noopener">Quy chế Cuộc thi Bếp Chay An Lạc VEGAN CHEF 2026</a>.</span></label>
       <label><input type="checkbox" name="camKet" value="nguyen-lieu"> <span>Cam kết món dự thi hoàn toàn từ nguyên liệu thực vật; chỉ sơ chế trước trong phạm vi cho phép (Điều 10); chịu trách nhiệm về nguồn gốc, chất lượng nguyên liệu và tính trung thực của thông tin đăng ký.</span></label>
       <label><input type="checkbox" name="camKet" value="hinh-anh"> <span>Đồng ý để Ban Tổ chức ghi hình, chụp ảnh và sử dụng hình ảnh, tên, công thức, câu chuyện món ăn của đội cho mục đích truyền thông Cuộc thi (Điều 24).</span></label>
     </div>
@@ -244,7 +244,8 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
     $$(".dish", dishes).forEach(function (d) {
       var o = {}; $$("[data-k]", d).forEach(function (i) { o[i.dataset.k] = i.value.trim(); }); o.anh = photos[d.dataset.mon]; mon[d.dataset.mon] = o;
     });
-    var camKet = $$('input[name="camKet"]:checked', form).map(function (x) { return x.value; });
+    var camKet = $$('input[name="camKet"]:checked', form).filter(function (x) { return !x.closest("label").hidden; }).map(function (x) { return x.value; });
+    var soCamKet = $$('input[name="camKet"]', form).filter(function (x) { return !x.closest("label").hidden; }).length;
     var data = { v: 2, bang: bang(), tenDoi: v("tenDoi"), doiTruong: v("doiTruong"), dienThoai: v("dienThoai"), email: v("email"),
       thanhVien: tv, monChinh: mon.chinh, monTrangMieng: mon.trangMieng, thietBi: v("thietBi"), camKet: camKet, website: v("website") };
     var miss = [];
@@ -266,7 +267,7 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
       if (lack.length) miss.push(lack.join(", ") + " " + d[1]);
     });
     if (!data.thietBi) miss.push("danh mục thiết bị điện");
-    if (camKet.length < 3) miss.push("đủ 3 cam kết");
+    if (camKet.length < soCamKet) miss.push("đủ " + soCamKet + " cam kết");
     if (miss.length) { $("#err").textContent = "Vui lòng điền/chọn: " + miss.join("; ") + "."; return; }
     $("#err").textContent = ""; var btn = $("#submitBtn"); btn.disabled = true; btn.textContent = "Đang gửi…";
     fetch("api.php?action=veganchef", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
@@ -305,6 +306,7 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
       $("#qcTai").href = f; $("#qcTai").setAttribute("download", "Quy-che-Vegan-Chef-2026." + f.split(".").pop());
       if (!/\.pdf$/.test(f)) $("#qcXem").hidden = true;
       $("#qcBox").hidden = false;
+      $("#ckQuyChe").hidden = false;
     }
     if (lh.hotline) { $("#hotline").textContent = lh.hotline; $("#hotline").href = "tel:" + String(lh.hotline).replace(/[^0-9+]/g, ""); }
   }).catch(function () {});
