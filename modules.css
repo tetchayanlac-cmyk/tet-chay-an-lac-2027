@@ -341,3 +341,6 @@ a.partner:hover { transform: translateY(-3px); border-color: var(--primary); }
 .vc-closed { text-align: center; margin-top: 24px; padding: 16px; border-radius: 12px; background: rgba(255,255,255,.08); color: var(--accent-light); font-weight: 600; }
 @media (max-width: 760px) { .vc-banners { grid-template-columns: 1fr; max-width: 560px; } }
 @media (max-width: 680px) { .vc-boards { grid-template-columns: 1fr; } .vc-board { padding: 20px; } .vc-banner { border-radius: 12px; } }
+.vc-rule { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+.btn-ghost-light { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,207,148,.55); }
+.btn-ghost-light:hover { background: rgba(255,255,255,.2); color: #fff; }

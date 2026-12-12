@@ -17,6 +17,7 @@ const PRIV = DATA . '/private';
 const REGS = PRIV . '/dang-ky.json';
 const CHECKINS = PRIV . '/checkin.json';
 const VEGANCHEF = PRIV . '/vegan-chef.json';
+const VC_ANH = PRIV . '/vegan-chef-anh';
 const SAVE_FILES = ['content' => 'content.json', 'news' => 'tin-tuc.json', 'units' => 'don-vi.json'];
 const UPLOAD_DIRS = ['logos' => 'logos', 'news' => 'tin-tuc', 'images' => 'hinh'];
 const FOLDER_PERM = ['logos' => 'don-vi', 'news' => 'tin-tuc', 'images' => 'noi-dung'];
@@ -400,52 +401,105 @@ switch ($action) {
 
   // ---------- Đăng ký thi Vegan Chef (công khai) ----------
   case 'veganchef':
+    // Phiếu theo Quy chế 12/12/2026 (Điều 7): đội, danh sách thành viên, 02 món (kèm ảnh nếu có), thiết bị điện.
     requireMethod('POST');
-    $in = json_decode(body(20000), true);
+    $in = json_decode(body(6000000), true);
     if (!is_array($in)) out(400, ['error' => 'Dữ liệu không hợp lệ']);
     if (!empty($in['website'])) out(200, ['ok' => true, 'ma' => '---']); // bẫy bot
     $content = json_decode((string)@file_get_contents(DATA . '/content.json'), true) ?: [];
-    if (($content['veganChef']['hien'] ?? true) === false) out(403, ['error' => 'Cuộc thi hiện chưa mở đăng ký']);
-    if (($content['veganChef']['mo'] ?? true) === false) out(403, ['error' => 'Đã hết hạn đăng ký cuộc thi']);
-    $t = function (string $k, int $n) use ($in): string { return mb_substr(trim((string)($in[$k] ?? '')), 0, $n); };
+    $vcCfg = $content['veganChef'] ?? [];
+    if (($vcCfg['hien'] ?? true) === false) out(403, ['error' => 'Cuộc thi hiện chưa mở đăng ký']);
+    if (($vcCfg['mo'] ?? true) === false) out(403, ['error' => 'Đã hết hạn đăng ký cuộc thi']);
+    $han = trim((string)($vcCfg['hanCuoi'] ?? ''));
+    if ($han !== '' && ($ts = strtotime($han)) && time() > $ts) out(403, ['error' => 'Đã hết hạn đăng ký cuộc thi (' . ($vcCfg['hanDangKy'] ?? $han) . ')']);
+    $s = function ($v, int $n): string { return mb_substr(trim(is_scalar($v) ? (string)$v : ''), 0, $n); };
     $bang = ($in['bang'] ?? '') === 'chuyen-nghiep' ? 'chuyen-nghiep' : 'gia-dinh';
     $sdt = preg_replace('/[^0-9]/', '', (string)($in['dienThoai'] ?? ''));
     if (strpos($sdt, '84') === 0 && strlen($sdt) === 11) $sdt = '0' . substr($sdt, 2);
-    $rec = [
-      'bang' => $bang, 'tenDoi' => $t('tenDoi', 120), 'loaiHinh' => $bang === 'chuyen-nghiep' ? $t('loaiHinh', 40) : '',
-      'doiTruong' => $t('doiTruong', 80), 'namSinh' => $t('namSinh', 10), 'ngheNghiep' => $t('ngheNghiep', 120),
-      'dienThoai' => $sdt, 'email' => $t('email', 120), 'soThanhVien' => $t('soThanhVien', 2), 'doTuoi' => $t('doTuoi', 80),
-      'diaChi' => $t('diaChi', 200), 'quanHuyen' => $t('quanHuyen', 80), 'tinhThanh' => $t('tinhThanh', 80),
-      'monAn' => $t('monAn', 500), 'yTuong' => $t('yTuong', 2000),
-      'camKet' => array_values(array_intersect(['the-le', 'nguyen-lieu', 'hinh-anh'], (array)($in['camKet'] ?? []))),
-    ];
     $miss = [];
-    foreach (['tenDoi' => 'tên đội', 'doiTruong' => 'họ tên đội trưởng', 'diaChi' => 'địa chỉ', 'tinhThanh' => 'tỉnh/thành', 'monAn' => 'món ăn', 'yTuong' => 'ý tưởng món ăn'] as $k => $lbl) if ($rec[$k] === '') $miss[] = $lbl;
+    $tv = [];
+    foreach (array_slice(is_array($in['thanhVien'] ?? null) ? array_values($in['thanhVien']) : [], 0, 4) as $i => $m) {
+      if (!is_array($m)) continue;
+      $r = ['ten' => $s($m['ten'] ?? '', 80), 'namSinh' => $s($m['namSinh'] ?? '', 4), 'ngheNghiep' => $s($m['ngheNghiep'] ?? '', 120),
+        'vaiTro' => $s($m['vaiTro'] ?? '', 60), 'diUng' => $s($m['diUng'] ?? '', 200)];
+      if ($i === 0 && $r['ten'] === '') $r['ten'] = $s($in['doiTruong'] ?? '', 80);
+      if ($r['ten'] === '' || $r['ngheNghiep'] === '' || $r['vaiTro'] === '' || !preg_match('/^(19|20)\d\d$/', $r['namSinh'])) $miss[] = 'đủ thông tin thành viên ' . ($i + 1);
+      $tv[] = $r;
+    }
+    if (count($tv) < 2) $miss[] = 'ít nhất 2 thành viên';
+    $mon = [];
+    $anhMoi = [];
+    foreach (['monChinh' => 'món chính', 'monTrangMieng' => 'món tráng miệng'] as $k => $lbl) {
+      $m = is_array($in[$k] ?? null) ? $in[$k] : [];
+      $mon[$k] = ['ten' => $s($m['ten'] ?? '', 150), 'thanhPhan' => $s($m['thanhPhan'] ?? '', 800), 'yTuong' => $s($m['yTuong'] ?? '', 2000), 'anh' => ''];
+      if ($mon[$k]['ten'] === '' || $mon[$k]['thanhPhan'] === '' || $mon[$k]['yTuong'] === '') $miss[] = 'đủ thông tin ' . $lbl;
+      $a = is_string($m['anh'] ?? null) ? $m['anh'] : '';
+      if ($a !== '') {
+        if (!preg_match('#^data:image/(jpeg|png|webp);base64,#', $a)) out(400, ['error' => 'Ảnh ' . $lbl . ' không hợp lệ']);
+        $bin = base64_decode(substr($a, strpos($a, ',') + 1), true);
+        $info = $bin !== false ? @getimagesizefromstring($bin) : false;
+        $ext = $info ? ([IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2]] ?? '') : '';
+        if ($ext === '') out(400, ['error' => 'Ảnh ' . $lbl . ' không hợp lệ']);
+        if (strlen($bin) > 2500000) out(413, ['error' => 'Ảnh ' . $lbl . ' quá lớn']);
+        $anhMoi[$k] = [$bin, $ext];
+      }
+    }
+    $rec = [
+      'v' => 2, 'bang' => $bang, 'tenDoi' => $s($in['tenDoi'] ?? '', 120), 'doiTruong' => $s($in['doiTruong'] ?? '', 80),
+      'dienThoai' => $sdt, 'email' => $s($in['email'] ?? '', 120), 'thanhVien' => $tv, 'soThanhVien' => (string)count($tv),
+      'monChinh' => $mon['monChinh'], 'monTrangMieng' => $mon['monTrangMieng'],
+      'monAn' => 'Món chính: ' . $mon['monChinh']['ten'] . ' · Tráng miệng: ' . $mon['monTrangMieng']['ten'],
+      'thietBi' => $s($in['thietBi'] ?? '', 800),
+      'camKet' => array_values(array_intersect(['quy-che', 'nguyen-lieu', 'hinh-anh'], (array)($in['camKet'] ?? []))),
+    ];
+    if ($rec['tenDoi'] === '') $miss[] = 'tên đội';
+    if ($rec['doiTruong'] === '') $miss[] = 'họ tên trưởng đội';
     if (!preg_match('/^0[0-9]{9}$/', $sdt)) $miss[] = 'điện thoại 10 số';
-    if (!in_array($rec['soThanhVien'], ['2', '3', '4'], true)) $miss[] = 'số thành viên (2–4)';
+    if (!filter_var($rec['email'], FILTER_VALIDATE_EMAIL)) $miss[] = 'email đúng định dạng';
+    if ($rec['thietBi'] === '') $miss[] = 'danh mục thiết bị điện';
     if (count($rec['camKet']) < 3) $miss[] = 'đủ 3 cam kết';
-    if ($rec['email'] !== '' && !filter_var($rec['email'], FILTER_VALIDATE_EMAIL)) $miss[] = 'email đúng định dạng';
-    if ($miss) out(400, ['error' => 'Vui lòng điền/chọn: ' . implode(', ', $miss)]);
+    if ($miss) out(400, ['error' => 'Vui lòng điền/chọn: ' . implode('; ', array_unique($miss))]);
     if (rateLimited('veganchef:' . (string)($_SERVER['REMOTE_ADDR'] ?? ''), 10)) out(429, ['error' => 'Bạn gửi quá nhiều lần, vui lòng thử lại sau ít phút']);
-    $res = withFile(VEGANCHEF, function ($list) use ($rec) {
+    $res = withFile(VEGANCHEF, function ($list) use ($rec, $anhMoi) {
+      $luuAnh = function (string $id, array &$r) use ($anhMoi) {
+        if (!$anhMoi) return;
+        if (!is_dir(VC_ANH)) mkdir(VC_ANH, 0750, true);
+        foreach ($anhMoi as $k => $a) {
+          $ten = $id . '-' . ($k === 'monChinh' ? 'chinh' : 'trang-mieng');
+          foreach (glob(VC_ANH . '/' . $ten . '.*') ?: [] as $old) @unlink($old);
+          file_put_contents(VC_ANH . '/' . $ten . '.' . $a[1], $a[0]);
+          $r[$k]['anh'] = $ten . '.' . $a[1];
+        }
+      };
       foreach ($list as $i => $x) {
         if ($x['bang'] === $rec['bang'] && $x['dienThoai'] === $rec['dienThoai']) {
-          $list[$i] = array_merge($x, $rec, ['capNhat' => date('c')]);
+          $r = $rec;
+          foreach (['monChinh', 'monTrangMieng'] as $k) if (!isset($anhMoi[$k])) $r[$k]['anh'] = $x[$k]['anh'] ?? '';
+          $luuAnh($x['id'], $r);
+          $list[$i] = array_merge($x, $r, ['capNhat' => date('c')]);
           return [$list, ['ma' => $x['ma'], 'cu' => true]];
         }
       }
       $n = 1;
       foreach ($list as $x) if ($x['bang'] === $rec['bang'] && (int)substr($x['ma'], 3) >= $n) $n = (int)substr($x['ma'], 3) + 1;
       $ma = ($rec['bang'] === 'chuyen-nghiep' ? 'CN' : 'GD') . '-' . str_pad((string)$n, 3, '0', STR_PAD_LEFT);
-      $list[] = ['id' => bin2hex(random_bytes(6)), 'ma' => $ma, 'thoiGian' => date('c')] + $rec + ['trangThai' => 'moi', 'ghiChu' => ''];
+      $id = bin2hex(random_bytes(6));
+      $r = $rec;
+      $luuAnh($id, $r);
+      $list[] = ['id' => $id, 'ma' => $ma, 'thoiGian' => date('c')] + $r + ['trangThai' => 'moi', 'ghiChu' => ''];
       return [$list, ['ma' => $ma, 'cu' => false]];
     });
-    $gf = sendToGoogleForm($rec);
-    withFile(VEGANCHEF, function ($list) use ($res, $gf) {
-      foreach ($list as $i => $x) if ($x['ma'] === $res['ma']) { $list[$i]['googleForm'] = $gf; $list[$i]['googleFormLuc'] = date('c'); }
-      return [$list, null];
-    });
+    // Phiếu theo mẫu mới không gửi sang Google Form cũ (câu hỏi không còn khớp Quy chế).
     out(200, ['ok' => true] + $res);
+
+  case 'veganchef-anh':
+    requireAdmin('dang-ky');
+    $f = (string)($_GET['f'] ?? '');
+    if (!preg_match('/^[a-f0-9]{12}-(chinh|trang-mieng)\.(jpg|png|webp)$/', $f) || !is_file(VC_ANH . '/' . $f)) out(404, ['error' => 'Không có ảnh']);
+    header('Content-Type: ' . ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'][pathinfo($f, PATHINFO_EXTENSION)]);
+    header('Cache-Control: private, max-age=3600');
+    readfile(VC_ANH . '/' . $f);
+    exit;
 
   case 'veganchef-list':
     requireAdmin('dang-ky');
@@ -456,7 +510,7 @@ switch ($action) {
     requireAdmin('dang-ky');
     $in = json_decode(body(2000), true) ?: [];
     $ids = (array)($in['ids'] ?? []);
-    $items = array_values(array_filter(readJson(VEGANCHEF), function ($x) use ($ids) { return in_array($x['id'], $ids, true); }));
+    $items = array_values(array_filter(readJson(VEGANCHEF), function ($x) use ($ids) { return in_array($x['id'], $ids, true) && ($x['v'] ?? 1) !== 2; }));
     $done = [];
     foreach ($items as $x) $done[$x['id']] = sendToGoogleForm($x);
     withFile(VEGANCHEF, function ($list) use ($done) {
@@ -472,7 +526,7 @@ switch ($action) {
     $found = withFile(VEGANCHEF, function ($list) use ($in) {
       foreach ($list as $i => $x) {
         if ($x['id'] !== ($in['id'] ?? '')) continue;
-        if (!empty($in['xoa'])) { unset($list[$i]); return [$list, true]; }
+        if (!empty($in['xoa'])) { foreach (glob(VC_ANH . '/' . $x['id'] . '-*') ?: [] as $f) @unlink($f); unset($list[$i]); return [$list, true]; }
         if (isset($in['trangThai']) && in_array($in['trangThai'], ['moi', 'da-lien-he', 'xac-nhan', 'huy'], true)) $list[$i]['trangThai'] = $in['trangThai'];
         if (isset($in['ghiChu'])) $list[$i]['ghiChu'] = mb_substr((string)$in['ghiChu'], 0, 1000);
         return [$list, true];

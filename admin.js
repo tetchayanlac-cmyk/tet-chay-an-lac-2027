@@ -225,7 +225,7 @@
     return VC.items.filter(function (x) {
       if (bg && x.bang !== bg) return false;
       if (st && x.trangThai !== st) return false;
-      return !q || [x.ma, x.tenDoi, x.doiTruong, x.dienThoai, x.monAn, x.email].join(' ').toLowerCase().indexOf(q) >= 0;
+      return !q || [x.ma, x.tenDoi, x.doiTruong, x.dienThoai, x.monAn, x.email, (x.thanhVien || []).map(function (m) { return m.ten; }).join(' ')].join(' ').toLowerCase().indexOf(q) >= 0;
     });
   }
   function renderVc() {
@@ -238,20 +238,46 @@
     }).join('');
     var rows = vcFiltered();
     $('#vc-table tbody').innerHTML = rows.length ? rows.map(function (x) {
-      var addr = [x.diaChi, x.quanHuyen, x.tinhThanh].filter(Boolean).join(', ');
+      var addr = [x.diaChi, x.quanHuyen, x.tinhThanh].filter(Boolean).join(', '), v2 = x.v === 2;
+      var gf = v2 ? '<small class="muted-note">Mẫu theo Quy chế mới</small>' :
+        (x.googleForm === 'ok' ? '<small class="gf-ok">✓ Đã sang Google Form</small>' : '<small class="gf-bad" title="' + esc(x.googleForm || 'Chưa gửi') + '">⚠ Chưa sang Google Form</small>');
+      var members = v2 ? '<ol class="vc-mem">' + (x.thanhVien || []).map(function (m) {
+        return '<li><b>' + esc(m.ten) + '</b> (' + esc(m.namSinh) + ') · ' + esc(m.vaiTro) + '<br><small>' + esc(m.ngheNghiep) + '</small>' +
+          (m.diUng ? '<br><small class="gf-bad">Dị ứng: ' + esc(m.diUng) + '</small>' : '') + '</li>';
+      }).join('') + '</ol>' : esc(x.soThanhVien) + (x.doTuoi ? '<br><small>' + esc(x.doTuoi) + '</small>' : '');
+      var dish = function (m, lbl) {
+        m = m || {};
+        return '<div class="vc-dish">' + (m.anh ? '<img class="vc-thumb" data-vc-img="' + esc(m.anh) + '" alt="Ảnh ' + esc(lbl) + '">' : '') +
+          '<div><small>' + esc(lbl) + '</small><br><b>' + esc(m.ten) + '</b><br><small>' + esc(m.thanhPhan) + '</small><br><small><i>' + esc(m.yTuong) + '</i></small></div></div>';
+      };
+      var mon = v2 ? dish(x.monChinh, 'Món chính') + dish(x.monTrangMieng, 'Món tráng miệng') + '<small><b>Thiết bị điện:</b> ' + esc(x.thietBi) + '</small>'
+        : '<b>' + esc(x.monAn) + '</b><br><small>' + esc(x.yTuong) + '</small>';
       return '<tr class="' + (x.trangThai === 'huy' ? 'muted' : '') + '">' +
-        '<td class="nowrap"><b>' + esc(x.ma) + '</b><br><small>' + esc(VC_BANG[x.bang] || x.bang) + '</small><br><small>' + esc(fmtTime(x.thoiGian)) + '</small><br>' +
-          (x.googleForm === 'ok' ? '<small class="gf-ok">✓ Đã sang Google Form</small>' : '<small class="gf-bad" title="' + esc(x.googleForm || 'Chưa gửi') + '">⚠ Chưa sang Google Form</small>') + '</td>' +
-        '<td><b>' + esc(x.tenDoi) + '</b>' + (x.loaiHinh ? '<br><small>' + esc(x.loaiHinh) + '</small>' : '') + '<br><small>' + esc(addr) + '</small></td>' +
+        '<td class="nowrap"><b>' + esc(x.ma) + '</b><br><small>' + esc(VC_BANG[x.bang] || x.bang) + '</small><br><small>' + esc(fmtTime(x.thoiGian)) + '</small><br>' + gf + '</td>' +
+        '<td><b>' + esc(x.tenDoi) + '</b>' + (x.loaiHinh ? '<br><small>' + esc(x.loaiHinh) + '</small>' : '') + (addr ? '<br><small>' + esc(addr) + '</small>' : '') + '</td>' +
         '<td>' + esc(x.doiTruong) + (x.namSinh ? ' (' + esc(x.namSinh) + ')' : '') + '<br><a href="tel:' + esc(x.dienThoai) + '">' + esc(x.dienThoai) + '</a>' +
           (x.email ? '<br><a href="mailto:' + esc(x.email) + '">' + esc(x.email) + '</a>' : '') + (x.ngheNghiep ? '<br><small>' + esc(x.ngheNghiep) + '</small>' : '') + '</td>' +
-        '<td class="nowrap">' + esc(x.soThanhVien) + (x.doTuoi ? '<br><small>' + esc(x.doTuoi) + '</small>' : '') + '</td>' +
-        '<td class="msg"><b>' + esc(x.monAn) + '</b><br><small>' + esc(x.yTuong) + '</small></td>' +
+        '<td>' + members + '</td>' +
+        '<td class="msg">' + mon + '</td>' +
         '<td><select data-vc-st="' + esc(x.id) + '">' + Object.keys(VC_ST).map(function (k) { return '<option value="' + k + '"' + (x.trangThai === k ? ' selected' : '') + '>' + VC_ST[k] + '</option>'; }).join('') + '</select></td>' +
         '<td><input data-vc-note="' + esc(x.id) + '" value="' + esc(x.ghiChu || '') + '" placeholder="Ghi chú…"></td>' +
         '<td class="row-actions"><button class="btn btn-danger" data-vc-del="' + esc(x.id) + '">Xóa</button></td></tr>';
     }).join('') : '<tr><td colspan="8" class="empty">Chưa có phiếu đăng ký nào.</td></tr>';
+    Array.prototype.forEach.call(document.querySelectorAll('#vc-table [data-vc-img]'), loadVcImg);
   }
+  var VC_IMG = {};
+  function loadVcImg(img) {
+    var f = img.dataset.vcImg;
+    if (VC_IMG[f]) { img.src = VC_IMG[f]; return; }
+    fetch('api.php?' + new URLSearchParams({ action: 'veganchef-anh', f: f }), { headers: { 'X-Admin-Key': S.key || '' } })
+      .then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+      .then(function (b) { VC_IMG[f] = URL.createObjectURL(b); img.src = VC_IMG[f]; })
+      .catch(function () { img.alt = 'Không tải được ảnh'; });
+  }
+  $('#vc-table').addEventListener('click', function (e) {
+    var im = e.target.closest('[data-vc-img]');
+    if (im && im.src) window.open(im.src, '_blank');
+  });
   function vcUpdate(body, msg) {
     return api('veganchef-update', { method: 'POST', type: 'application/json', body: JSON.stringify(body) })
       .then(function () { if (msg) toast(msg); }).catch(function (err) { toast(err.message, true); });
@@ -259,8 +285,8 @@
   ['#vc-q', '#vc-bang', '#vc-status'].forEach(function (s) { $(s).addEventListener('input', renderVc); });
   $('#vc-reload').addEventListener('click', loadVc);
   $('#vc-resend').addEventListener('click', function () {
-    var ids = VC.items.filter(function (x) { return x.googleForm !== 'ok'; }).map(function (x) { return x.id; });
-    if (!ids.length) { toast('Tất cả phiếu đã có trên Google Form.'); return; }
+    var ids = VC.items.filter(function (x) { return x.v !== 2 && x.googleForm !== 'ok'; }).map(function (x) { return x.id; });
+    if (!ids.length) { toast('Không còn phiếu mẫu cũ nào cần gửi sang Google Form (phiếu theo Quy chế mới chỉ lưu trên website).'); return; }
     var btn = this; btn.disabled = true;
     api('veganchef-resend', { method: 'POST', type: 'application/json', body: JSON.stringify({ ids: ids }) }).then(function (d) {
       var r = d.ketQua || {}, ok = Object.keys(r).filter(function (k) { return r[k] === 'ok'; }).length, fail = Object.keys(r).length - ok;
@@ -279,13 +305,24 @@
     if (b && confirm('Xóa hẳn phiếu đăng ký này?')) vcUpdate({ id: b.dataset.vcDel, xoa: true }, 'Đã xóa phiếu.').then(loadVc);
   });
   $('#vc-export').addEventListener('click', function () {
-    var CK = { 'the-le': 'Đồng ý thể lệ', 'nguyen-lieu': 'Cam kết nguyên liệu chay', 'hinh-anh': 'Đồng ý dùng hình ảnh' };
-    var rows = [['Mã', 'Bảng', 'Thời gian', 'Tên đội/đơn vị', 'Loại hình', 'Đội trưởng', 'Năm sinh', 'Nghề nghiệp/Chức vụ', 'Điện thoại', 'Email', 'Số thành viên', 'Độ tuổi', 'Địa chỉ', 'Quận/Huyện', 'Tỉnh/Thành', 'Món dự thi', 'Ý tưởng', 'Cam kết', 'Trạng thái', 'Ghi chú']]
+    var CK = { 'the-le': 'Đồng ý thể lệ', 'quy-che': 'Đồng ý Quy chế', 'nguyen-lieu': 'Cam kết nguyên liệu chay', 'hinh-anh': 'Đồng ý dùng hình ảnh' };
+    var tvText = function (x) {
+      return (x.thanhVien || []).map(function (m, i) { return (i + 1) + '. ' + m.ten + ' (' + m.namSinh + ') – ' + m.vaiTro + ' – ' + m.ngheNghiep + (m.diUng ? ' – Dị ứng: ' + m.diUng : ''); }).join('\n');
+    };
+    var mm = function (m, k) { return (m || {})[k] || ''; };
+    var rows = [['Mã', 'Bảng', 'Thời gian', 'Tên đội/đơn vị', 'Trưởng đội', 'Điện thoại', 'Email', 'Số thành viên', 'Danh sách thành viên (năm sinh – vai trò – nghề nghiệp – dị ứng)',
+      'Món chính', 'Thành phần món chính', 'Ý tưởng món chính', 'Ảnh món chính', 'Món tráng miệng', 'Thành phần món tráng miệng', 'Ý tưởng món tráng miệng', 'Ảnh món tráng miệng',
+      'Thiết bị điện & công suất', 'Cam kết', 'Trạng thái', 'Ghi chú', 'Phiếu mẫu cũ: Loại hình', 'Năm sinh', 'Nghề nghiệp', 'Độ tuổi', 'Địa chỉ', 'Món dự thi', 'Ý tưởng']]
       .concat(vcFiltered().map(function (x) {
-        return [x.ma, VC_BANG[x.bang], fmtTime(x.thoiGian), x.tenDoi, x.loaiHinh, x.doiTruong, x.namSinh, x.ngheNghiep, x.dienThoai, x.email, x.soThanhVien, x.doTuoi,
-          x.diaChi, x.quanHuyen, x.tinhThanh, x.monAn, x.yTuong, (x.camKet || []).map(function (k) { return CK[k] || k; }).join('; '), VC_ST[x.trangThai] || x.trangThai, x.ghiChu];
+        var v2 = x.v === 2;
+        return [x.ma, VC_BANG[x.bang], fmtTime(x.thoiGian), x.tenDoi, x.doiTruong, x.dienThoai, x.email, x.soThanhVien, tvText(x),
+          mm(x.monChinh, 'ten'), mm(x.monChinh, 'thanhPhan'), mm(x.monChinh, 'yTuong'), mm(x.monChinh, 'anh') ? 'Có' : '',
+          mm(x.monTrangMieng, 'ten'), mm(x.monTrangMieng, 'thanhPhan'), mm(x.monTrangMieng, 'yTuong'), mm(x.monTrangMieng, 'anh') ? 'Có' : '',
+          x.thietBi || '', (x.camKet || []).map(function (k) { return CK[k] || k; }).join('; '), VC_ST[x.trangThai] || x.trangThai, x.ghiChu,
+          v2 ? '' : x.loaiHinh, v2 ? '' : x.namSinh, v2 ? '' : x.ngheNghiep, v2 ? '' : x.doTuoi,
+          v2 ? '' : [x.diaChi, x.quanHuyen, x.tinhThanh].filter(Boolean).join(', '), v2 ? '' : x.monAn, v2 ? '' : x.yTuong];
       }));
-    writeXlsx(rows, 'Vegan Chef', 'dang-ky-vegan-chef-tet-chay-an-lac.xlsx', [8, 14, 16, 26, 18, 22, 8, 20, 13, 24, 8, 14, 30, 14, 12, 30, 50, 30, 12, 24]);
+    writeXlsx(rows, 'Vegan Chef', 'dang-ky-vegan-chef-tet-chay-an-lac.xlsx', [8, 14, 16, 26, 22, 13, 24, 8, 60, 24, 36, 44, 8, 24, 36, 44, 8, 36, 30, 12, 24, 16, 8, 18, 14, 30, 30, 40]);
   });
 
   // ---------- Check-in & quay số ----------
@@ -942,7 +979,8 @@
       '<p class="hint">Phiếu đăng ký: <a href="vegan-chef.html" target="_blank" rel="noopener">vegan-chef.html</a>. Danh sách đội ở mục <b>Thi Vegan Chef</b>.</p>' +
       '<p class="hint"><b>Hiện cuộc thi trên website</b>: bỏ tích rồi bấm Lưu thì ẩn toàn bộ cuộc thi (khu Vegan Chef cuối trang chủ, mục trên menu, ô giới thiệu ở phần Hoạt động, lựa chọn trong ô đăng ký) và trang đăng ký thi không nhận phiếu. Tích lại rồi Lưu là hiện lại như cũ. Danh sách đội đã đăng ký vẫn giữ nguyên.</p><div class="grid">' +
       fld('Hiện cuộc thi trên website', 'veganChef.hien', { type: 'bool' }) +
-      fld('Mở nhận đăng ký', 'veganChef.mo', { type: 'bool' }) + fld('Thời hạn đăng ký', 'veganChef.hanDangKy', { ph: '12 – 18/12/2026' }) +
+      fld('Mở nhận đăng ký', 'veganChef.mo', { type: 'bool' }) + fld('Thời hạn đăng ký (chữ hiện trên web)', 'veganChef.hanDangKy', { ph: 'trước 17:00 ngày 20/12/2026' }) +
+      fld('Tự đóng đăng ký lúc', 'veganChef.hanCuoi', { ph: '2026-12-20 17:00 (để trống nếu không tự đóng)' }) +
       fld('Ngày thi', 'veganChef.ngayThi', { ph: '25/12/2026' }) + '</div>']);
     parts.push(['check-in', 'Check-in nhận quà', 'Trang checkin.html: đóng/mở, thể lệ, giờ quay số, nội dung mẫu',
       '<p class="hint">Khách quét QR mở <a href="checkin.html" target="_blank" rel="noopener">checkin.html</a>. Danh sách và quay số ở mục <b>Check-in &amp; quay số</b>.</p><div class="grid">' +
