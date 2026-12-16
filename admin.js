@@ -327,7 +327,7 @@
 
   // ---------- Check-in & quay số ----------
   var CI = { ngay: null, items: [], days: {}, rolling: false };
-  function pad3(n) { return ('00' + n).slice(-3); }
+  function pad3(n) { return n > 999 ? String(n) : ('00' + n).slice(-3); }
   function dayLabel(d) { var p = String(d).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
   function loadCheckins(day) {
     return api('checkins', { query: day ? { ngay: day } : {} }).then(function (d) {
@@ -340,7 +340,6 @@
       renderCheckins();
     }).catch(function (err) { toast(err.message, true); });
   }
-  function postLink(c) { return c.link ? '<a href="' + esc(c.link) + '" target="_blank" rel="noopener">Xem bài</a>' : '<span class="muted">—</span>'; }
   function renderCheckins() {
     var win = CI.items.filter(function (c) { return c.trung; });
     var left = CI.items.length - win.length;
@@ -349,18 +348,18 @@
       return '<div class="kpi ' + k[2] + '"><b>' + k[1] + '</b><span>' + esc(k[0]) + '</span></div>';
     }).join('');
     $('#ci-winners tbody').innerHTML = win.length ? win.sort(function (a, b) { return String(a.trung.luc).localeCompare(String(b.trung.luc)); }).map(function (c) {
-      return '<tr><td><b>' + pad3(c.so) + '</b></td><td>' + esc(c.ten) + '</td><td class="nowrap"><a href="tel:' + esc(c.sdt) + '">' + esc(c.sdt) + '</a></td><td>' + esc(c.trung.giai) + '</td><td>' + postLink(c) + '</td>' +
+      return '<tr><td><b>' + pad3(c.so) + '</b></td><td>' + esc(c.ten) + '</td><td class="nowrap"><a href="tel:' + esc(c.sdt) + '">' + esc(c.sdt) + '</a></td><td>' + esc(c.trung.giai) + '</td>' +
         '<td><label class="chk"><input type="checkbox" data-ci-given="' + esc(c.id) + '"' + (c.daNhan ? ' checked' : '') + '> Đã trao</label></td>' +
         '<td class="row-actions"><button class="btn btn-danger" data-ci-unwin="' + esc(c.id) + '">Hủy kết quả</button></td></tr>';
-    }).join('') : '<tr><td colspan="7" class="empty">Chưa quay số nào trong ngày này.</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="empty">Chưa quay số nào trong ngày này.</td></tr>';
     var q = ($('#ci-q').value || '').toLowerCase().trim();
     var rows = CI.items.slice().sort(function (a, b) { return b.so - a.so; }).filter(function (c) {
       return !q || (pad3(c.so) + ' ' + c.ten + ' ' + c.sdt).toLowerCase().indexOf(q) >= 0;
     });
     $('#ci-table tbody').innerHTML = rows.length ? rows.map(function (c) {
-      return '<tr class="' + (c.trung ? 'ci-win' : '') + '"><td><b>' + pad3(c.so) + '</b></td><td>' + esc(c.ten) + '</td><td class="nowrap">' + esc(c.sdt) + '</td><td class="nowrap">' + esc(fmtTime(c.thoiGian).split(' ').pop()) + '</td><td>' + postLink(c) + '</td>' +
+      return '<tr class="' + (c.trung ? 'ci-win' : '') + '"><td><b>' + pad3(c.so) + '</b></td><td>' + esc(c.ten) + '</td><td class="nowrap">' + esc(c.sdt) + '</td><td class="nowrap">' + esc(fmtTime(c.thoiGian).split(' ').pop()) + '</td>' +
         '<td>' + (c.trung ? '🎁 ' + esc(c.trung.giai) : 'Chờ quay') + '</td><td class="row-actions"><button class="btn btn-danger" data-ci-del="' + esc(c.id) + '">Xóa</button></td></tr>';
-    }).join('') : '<tr><td colspan="7" class="empty">Chưa có lượt check-in.</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="empty">Chưa có lượt check-in.</td></tr>';
   }
   function ciUpdate(body, msg) {
     return api('checkin-update', { method: 'POST', type: 'application/json', body: JSON.stringify(body) })
@@ -409,10 +408,10 @@
     if (b && confirm('Xóa lượt check-in này (ví dụ đăng ký giả)? Số thứ tự sẽ không được cấp lại.')) ciUpdate({ id: b.dataset.ciDel, xoa: true }, 'Đã xóa.');
   });
   $('#ci-export').addEventListener('click', function () {
-    var rows = [['Số', 'Họ tên', 'Điện thoại', 'Thời gian', 'Link bài đăng', 'Giải', 'Đã trao quà']].concat(CI.items.slice().sort(function (a, b) { return a.so - b.so; }).map(function (c) {
-      return [pad3(c.so), c.ten, c.sdt, fmtTime(c.thoiGian), c.link || '', c.trung ? c.trung.giai : '', c.daNhan ? 'Có' : ''];
+    var rows = [['Số', 'Họ tên', 'Điện thoại', 'Thời gian', 'Giải', 'Đã trao quà']].concat(CI.items.slice().sort(function (a, b) { return a.so - b.so; }).map(function (c) {
+      return [pad3(c.so), c.ten, c.sdt, fmtTime(c.thoiGian), c.trung ? c.trung.giai : '', c.daNhan ? 'Có' : ''];
     }));
-    writeXlsx(rows, 'Check-in', 'checkin-tet-chay-an-lac-' + CI.ngay + '.xlsx', [6, 24, 14, 18, 40, 20, 12]);
+    writeXlsx(rows, 'Check-in', 'checkin-tet-chay-an-lac-' + CI.ngay + '.xlsx', [6, 24, 14, 18, 20, 12]);
   });
 
   // ---------- Tài khoản quản trị ----------
@@ -988,11 +987,10 @@
       '<div class="img-field"><span class="lbl">File Quy chế đang dùng</span>' +
       (getPath(S.content, 'veganChef.quyChe.file') ? '<a href="' + esc(getPath(S.content, 'veganChef.quyChe.file')) + '" target="_blank" rel="noopener">' + esc(getPath(S.content, 'veganChef.quyChe.file').split('/').pop()) + '</a>' : '<span class="hint">Chưa có file</span>') +
       '<label class="btn btn-sm">Tải file Quy chế lên<input type="file" accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" data-upload-doc="veganChef.quyChe.file" hidden></label></div></div>']);
-    parts.push(['check-in', 'Check-in nhận quà', 'Trang checkin.html: đóng/mở, thể lệ, giờ quay số, nội dung mẫu',
+    parts.push(['check-in', 'Check-in nhận quà', 'Trang checkin.html: đóng/mở, thể lệ, giờ quay số',
       '<p class="hint">Khách quét QR mở <a href="checkin.html" target="_blank" rel="noopener">checkin.html</a>. Danh sách và quay số ở mục <b>Check-in &amp; quay số</b>.</p><div class="grid">' +
       fld('Mở nhận check-in', 'checkIn.mo', { type: 'bool' }) + fld('Giờ quay số', 'checkIn.gioQuay', { ph: 'vd: 16:00 và 20:00 mỗi ngày' }) + '</div>' +
       fld('Dòng giới thiệu dưới tiêu đề', 'checkIn.moTa', { rows: 2, ph: 'Quay số trúng thưởng mỗi ngày tại khu check-in, 24 – 27/12/2026' }) +
-      fld('Nội dung bài đăng mẫu (khách bấm chép)', 'checkIn.mauBai', { rows: 2 }) +
       fld('Thể lệ', 'checkIn.theLe', { type: 'lines', rows: 6 })]);
     parts.push(['lien-he', 'Liên hệ, đăng ký, thông báo', 'Hotline, email, fanpage; đóng/mở form; thông báo đầu trang',
       '<div class="grid">' +
