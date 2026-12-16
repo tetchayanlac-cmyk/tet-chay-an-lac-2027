@@ -109,6 +109,16 @@ function requireAdmin(?string $perm = null): array {
   }
   return $me;
 }
+// Địa chỉ thật của khách. Website chạy sau máy chủ trung gian (Caddy), nên REMOTE_ADDR luôn là địa chỉ nội bộ.
+// Chỉ tin X-Forwarded-For khi yêu cầu đến từ mạng nội bộ, và lấy địa chỉ cuối (do Caddy ghi, khách không giả được).
+function clientIp(): string {
+  $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+  $xff = (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
+  if ($xff === '' || filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return $ip;
+  $parts = explode(',', $xff);
+  $last = trim((string)end($parts));
+  return filter_var($last, FILTER_VALIDATE_IP) ? $last : $ip;
+}
 function loginLimited(string $ip, bool $fail): bool {
   $file = PRIV . '/login-fail.json';
   $now = time();
@@ -236,7 +246,7 @@ switch ($action) {
     if ($reg['hoTen'] === '' || !preg_match('/^[0-9 +.]{9,15}$/', $reg['dienThoai'])) {
       out(400, ['error' => 'Vui lòng nhập họ tên và số điện thoại hợp lệ']);
     }
-    if (rateLimited((string)($_SERVER['REMOTE_ADDR'] ?? ''))) out(429, ['error' => 'Bạn gửi quá nhiều lần, vui lòng thử lại sau ít phút']);
+    if (rateLimited(clientIp())) out(429, ['error' => 'Bạn gửi quá nhiều lần, vui lòng thử lại sau ít phút']);
     withRegs(function ($list) use ($reg) { $list[] = $reg; return [$list, null]; });
     out(200, ['ok' => true]);
 
@@ -249,7 +259,7 @@ switch ($action) {
       $me = requireAdmin();
       out(200, ['ok' => true, 'me' => $me]);
     }
-    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $ip = clientIp();
     if (loginLimited($ip, false)) out(429, ['error' => 'Đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.']);
     $x = findUser($user);
     if (!$x || empty($x['active']) || !password_verify((string)($in['password'] ?? ''), $x['hash'])) {
@@ -476,7 +486,7 @@ switch ($action) {
     $canKet = ($qcCfg['hien'] ?? false) === true && trim((string)($qcCfg['file'] ?? '')) !== '' ? ['quy-che', 'nguyen-lieu', 'hinh-anh'] : ['nguyen-lieu', 'hinh-anh'];
     if (array_diff($canKet, $rec['camKet'])) $miss[] = 'đủ ' . count($canKet) . ' cam kết';
     if ($miss) out(400, ['error' => 'Vui lòng điền/chọn: ' . implode('; ', array_unique($miss))]);
-    if (rateLimited('veganchef:' . (string)($_SERVER['REMOTE_ADDR'] ?? ''), 10)) out(429, ['error' => 'Bạn gửi quá nhiều lần, vui lòng thử lại sau ít phút']);
+    if (rateLimited('veganchef:' . clientIp(), 10)) out(429, ['error' => 'Bạn gửi quá nhiều lần, vui lòng thử lại sau ít phút']);
     $res = withFile(VEGANCHEF, function ($list) use ($rec, $anhMoi) {
       $luuAnh = function (string $id, array &$r) use ($anhMoi) {
         if (!$anhMoi) return;
@@ -569,8 +579,8 @@ switch ($action) {
     if ($ten === '') out(400, ['error' => 'Vui lòng nhập họ tên']);
     if (!preg_match('/^0[0-9]{9}$/', $sdt)) out(400, ['error' => 'Số điện thoại chưa đúng (10 số, ví dụ 0903404504)']);
     $ngay = date('Y-m-d');
-    // Chống phá: một địa chỉ mạng lấy tối đa 40 số mới / 10 phút (wifi sự kiện có thể dùng chung địa chỉ)
-    if (rateLimited('checkin:' . (string)($_SERVER['REMOTE_ADDR'] ?? ''), 40)) out(429, ['error' => 'Có quá nhiều lượt đăng ký từ mạng này, vui lòng thử lại sau ít phút']);
+    // Chống phá: một địa chỉ mạng lấy tối đa 500 lượt / 10 phút (wifi sự kiện có thể dùng chung địa chỉ)
+    if (rateLimited('checkin:' . clientIp(), 500)) out(429, ['error' => 'Có quá nhiều lượt đăng ký từ mạng này, vui lòng thử lại sau ít phút']);
     $res = withFile(CHECKINS, function ($list) use ($ten, $sdt, $link, $ngay) {
       foreach ($list as $c) {
         if ($c['ngay'] === $ngay && $c['sdt'] === $sdt) return [null, ['so' => $c['so'], 'ngay' => $ngay, 'ten' => $c['ten'], 'cu' => true]];
