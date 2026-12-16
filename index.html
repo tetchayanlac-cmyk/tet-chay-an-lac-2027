@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261211a">
-  <link rel="stylesheet" href="modules.css?v=20261213a">
+  <link rel="stylesheet" href="modules.css?v=20261216a">
 </head>
 <body>
 
@@ -30,6 +30,7 @@
     </button>
     <nav id="main-nav" class="main-nav">
       <a href="#vegan-chef">Vegan Chef</a>
+      <a href="#vegan-run">Vegan Run</a>
       <a href="#gioi-thieu">Giới thiệu</a>
       <a href="#tong-quan">Tổng quan</a>
       <a href="#ban-do">Bản đồ</a>
@@ -121,6 +122,30 @@
       </a>
     </div>
     <p class="vc-closed" id="vc-closed" hidden>Cuộc thi đã đóng đăng ký. Cảm ơn các đội thi đã quan tâm!</p>
+  </div>
+</section>
+
+<!-- GIẢI CHẠY VEGAN RUN -->
+<section id="vegan-run" class="section vr-home">
+  <div class="container vr-grid">
+    <a class="vr-poster" href="data/hinh/vegan-run-2026.webp" target="_blank" rel="noopener">
+      <img src="data/hinh/vegan-run-2026.webp"
+           srcset="data/hinh/vegan-run-2026-sm.webp 1000w, data/hinh/vegan-run-2026.webp 2000w"
+           sizes="(max-width: 860px) 100vw, 540px" width="2000" height="2000" loading="lazy"
+           alt="Poster Giải chạy Vegan Run 2026: 5:30 – 8:00 Thứ Bảy 26/12/2026, Công viên Hòa Bình, Hà Nội, cự ly 3 km và 5 km kèm áo thi đấu, có mã QR đăng ký">
+    </a>
+    <div class="vr-info">
+      <p class="eyebrow">Tết Chay An Lạc · Hòa Bình Xanh</p>
+      <h2>Giải chạy Vegan Run 2026</h2>
+      <p class="vr-open">Mở cổng đăng ký</p>
+      <dl class="vr-facts">
+        <div><dt>Thời gian</dt><dd>5:30 – 8:00, Thứ Bảy 26/12/2026</dd></div>
+        <div><dt>Địa điểm</dt><dd>Công viên Hòa Bình, Hà Nội</dd></div>
+        <div><dt>Cự ly</dt><dd>3 km &amp; 5 km, kèm áo thi đấu</dd></div>
+      </dl>
+      <a class="btn btn-accent vr-cta" href="https://t.ly/VGR26" target="_blank" rel="noopener">Đăng ký &amp; thanh toán →</a>
+      <p class="vr-note">Bấm nút hoặc quét mã QR trên poster.</p>
+    </div>
   </div>
 </section>
 
@@ -231,7 +256,7 @@
         <ul>
           <li><b>Địa chỉ:</b> Công viên Hòa Bình, đường Hoàng Minh Thảo, phường Xuân Đỉnh, Hà Nội.</li>
           <li><b>Gửi xe:</b> bãi trông giữ xe tạm tại vị trí được cơ quan chức năng và đơn vị quản lý công viên chấp thuận. Vui lòng không đỗ xe tràn ra lòng đường, vỉa hè.</li>
-          <li><b>Cao điểm:</b> các buổi tối cuối tuần 26–27/12 và sáng sớm 27/12 (Vegan Run). Nên đi phương tiện công cộng.</li>
+          <li><b>Cao điểm:</b> các buổi tối cuối tuần 26–27/12 và sáng sớm 26/12 (Vegan Run). Nên đi phương tiện công cộng.</li>
         </ul>
         <a class="btn btn-primary" id="map-dir" href="https://www.google.com/maps/dir/?api=1&amp;destination=21.0631,105.7882" target="_blank" rel="noopener">Mở Google Maps chỉ đường ↗</a>
         <a class="btn btn-outline" id="map-3d" href="https://claude.ai/artifact/Rj9Z1noNM2Q68Be5NYNCq2" target="_blank" rel="noopener">Tham quan hội chợ online 3D ↗</a>
@@ -302,15 +327,15 @@
       <div class="day" role="tabpanel" id="day3" aria-labelledby="tab3" hidden>
         <h3><span>Ngày 3 · Thứ Bảy</span>Tọa đàm, workshop &amp; Bếp Chay An Lạc</h3>
         <ol class="timeline">
+          <li class="hl"><time>05:30 – 08:00</time><div><b>Giải chạy Vegan Run 2026</b><p>Cự ly 3 km và 5 km trong Công viên Hòa Bình.</p></div></li>
           <li><time>Trong ngày</time><div><b>Tọa đàm, workshop</b></div></li>
           <li class="hl"><time>16:30 – 18:00</time><div><b>Sơ khảo cuộc thi “Bếp Chay An Lạc”</b></div></li>
           <li><time>Chiều – tối</time><div><b>Giao lưu, thưởng trà, thư pháp</b><p>Hoạt động cộng đồng tập trung vào chiều tối cuối tuần.</p></div></li>
         </ol>
       </div>
       <div class="day" role="tabpanel" id="day4" aria-labelledby="tab4" hidden>
-        <h3><span>Ngày 4 · Chủ Nhật</span>Vegan Run, chung kết &amp; bế mạc</h3>
+        <h3><span>Ngày 4 · Chủ Nhật</span>Chung kết &amp; bế mạc</h3>
         <ol class="timeline">
-          <li class="hl"><time>06:00</time><div><b>Giải chạy Vegan Run</b><p>Đường chạy khép kín trong Công viên Hòa Bình.</p></div></li>
           <li class="hl"><time>14:00 – 16:30</time><div><b>Chung kết cuộc thi “Bếp Chay An Lạc”</b></div></li>
           <li><time>Trong ngày</time><div><b>Giao lưu, chia sẻ, vui chơi</b><p>Thưởng trà, thư pháp, cho chữ mừng Xuân tại khu thưởng trà, thư pháp.</p></div></li>
           <li class="hl"><time>19:00 – 20:00</time><div><b>Lễ bế mạc</b></div></li>
@@ -333,11 +358,11 @@
       </article>
     </div>
     <div class="split activity-pair">
-      <article class="card-light" id="vegan-run">
-        <p class="eyebrow">Chủ Nhật 27/12 · Ngày Cộng đồng</p>
-        <h3>Giải chạy vì môi trường</h3>
-        <p>Chạy khép kín trong Công viên Hòa Bình, lan tỏa lối sống xanh và rèn luyện sức khỏe, trong ngày “Kết nối – Cho đi là còn mãi” cùng lễ vinh danh tình nguyện viên, tri ân nghệ nhân & đối tác.</p>
-        <a href="#dang-ky" class="btn btn-primary" data-interest="vegan-run">Đăng ký giải chạy</a>
+      <article class="card-light">
+        <p class="eyebrow">Thứ Bảy 26/12 · 5:30 – 8:00</p>
+        <h3>Giải chạy Vegan Run 2026</h3>
+        <p>Hai cự ly 3 km và 5 km trong Công viên Hòa Bình, kèm áo thi đấu, lan tỏa lối sống xanh và rèn luyện sức khỏe.</p>
+        <a href="https://t.ly/VGR26" class="btn btn-primary" target="_blank" rel="noopener">Đăng ký giải chạy</a>
       </article>
       <article class="card-light" id="nau-an">
         <p class="eyebrow">Thứ Sáu 25/12 · Hương vị chay Việt</p>

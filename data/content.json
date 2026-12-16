@@ -109,6 +109,12 @@
       "tieuDe": "Gìn giữ hồn Việt – Sống xanh",
       "muc": [
         {
+          "gio": "05:30 – 08:00",
+          "ten": "Giải chạy Vegan Run 2026",
+          "moTa": "Cự ly 3 km và 5 km trong Công viên Hòa Bình.",
+          "noiBat": true
+        },
+        {
           "gio": "Trong ngày",
           "ten": "Gói bánh chưng",
           "moTa": "",
@@ -127,12 +133,6 @@
       "nhan": "Ngày 4 · Cộng đồng",
       "tieuDe": "Kết nối – Cho đi là còn mãi",
       "muc": [
-        {
-          "gio": "Trong ngày",
-          "ten": "Giải chạy vì môi trường",
-          "moTa": "",
-          "noiBat": true
-        },
         {
           "gio": "Trong ngày",
           "ten": "Vinh danh tình nguyện viên",
@@ -315,7 +315,7 @@
       },
       {
         "nhan": "Cao điểm",
-        "noiDung": "Các buổi tối cuối tuần 26–27/12 và sáng sớm 27/12 (Vegan Run). Nên đi phương tiện công cộng."
+        "noiDung": "Các buổi tối cuối tuần 26–27/12 và sáng sớm 26/12 (Vegan Run). Nên đi phương tiện công cộng."
       }
     ]
   },
