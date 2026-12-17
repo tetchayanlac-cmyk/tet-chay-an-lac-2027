@@ -250,7 +250,7 @@
         return '<div class="vc-dish">' + (m.anh ? '<img class="vc-thumb" data-vc-img="' + esc(m.anh) + '" alt="Ảnh ' + esc(lbl) + '">' : '') +
           '<div><small>' + esc(lbl) + '</small><br><b>' + esc(m.ten) + '</b><br><small>' + esc(m.thanhPhan) + '</small><br><small><i>' + esc(m.yTuong) + '</i></small></div></div>';
       };
-      var mon = v2 ? dish(x.monChinh, 'Món chính') + dish(x.monTrangMieng, 'Món tráng miệng') + '<small><b>Thiết bị điện:</b> ' + esc(x.thietBi) + '</small>'
+      var mon = v2 ? dish(x.monChinh, 'Món chính') + dish(x.monTrangMieng, 'Món tráng miệng/khai vị') + '<small><b>Thiết bị điện:</b> ' + esc(x.thietBi) + '</small>'
         : '<b>' + esc(x.monAn) + '</b><br><small>' + esc(x.yTuong) + '</small>';
       return '<tr class="' + (x.trangThai === 'huy' ? 'muted' : '') + '">' +
         '<td class="nowrap"><b>' + esc(x.ma) + '</b><br><small>' + esc(VC_BANG[x.bang] || x.bang) + '</small><br><small>' + esc(fmtTime(x.thoiGian)) + '</small><br>' + gf + '</td>' +
@@ -311,7 +311,7 @@
     };
     var mm = function (m, k) { return (m || {})[k] || ''; };
     var rows = [['Mã', 'Bảng', 'Thời gian', 'Tên đội/đơn vị', 'Trưởng đội', 'Điện thoại', 'Email', 'Số thành viên', 'Danh sách thành viên (năm sinh – vai trò – nghề nghiệp – dị ứng)',
-      'Món chính', 'Thành phần món chính', 'Ý tưởng món chính', 'Ảnh món chính', 'Món tráng miệng', 'Thành phần món tráng miệng', 'Ý tưởng món tráng miệng', 'Ảnh món tráng miệng',
+      'Món chính', 'Thành phần món chính', 'Ý tưởng món chính', 'Ảnh món chính', 'Món tráng miệng/khai vị', 'Thành phần món tráng miệng/khai vị', 'Ý tưởng món tráng miệng/khai vị', 'Ảnh món tráng miệng/khai vị',
       'Thiết bị điện & công suất', 'Cam kết', 'Trạng thái', 'Ghi chú', 'Phiếu mẫu cũ: Loại hình', 'Năm sinh', 'Nghề nghiệp', 'Độ tuổi', 'Địa chỉ', 'Món dự thi', 'Ý tưởng']]
       .concat(vcFiltered().map(function (x) {
         var v2 = x.v === 2;

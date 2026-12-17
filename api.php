@@ -453,7 +453,7 @@ switch ($action) {
     if (count($tv) < 2) $miss[] = 'ít nhất 2 thành viên';
     $mon = [];
     $anhMoi = [];
-    foreach (['monChinh' => 'món chính', 'monTrangMieng' => 'món tráng miệng'] as $k => $lbl) {
+    foreach (['monChinh' => 'món chính', 'monTrangMieng' => 'món tráng miệng hoặc khai vị'] as $k => $lbl) {
       $m = is_array($in[$k] ?? null) ? $in[$k] : [];
       $mon[$k] = ['ten' => $s($m['ten'] ?? '', 150), 'thanhPhan' => $s($m['thanhPhan'] ?? '', 800), 'yTuong' => $s($m['yTuong'] ?? '', 2000), 'anh' => ''];
       if ($mon[$k]['ten'] === '' || $mon[$k]['thanhPhan'] === '' || $mon[$k]['yTuong'] === '') $miss[] = 'đủ thông tin ' . $lbl;
@@ -472,7 +472,7 @@ switch ($action) {
       'v' => 2, 'bang' => $bang, 'tenDoi' => $s($in['tenDoi'] ?? '', 120), 'doiTruong' => $s($in['doiTruong'] ?? '', 80),
       'dienThoai' => $sdt, 'email' => $s($in['email'] ?? '', 120), 'thanhVien' => $tv, 'soThanhVien' => (string)count($tv),
       'monChinh' => $mon['monChinh'], 'monTrangMieng' => $mon['monTrangMieng'],
-      'monAn' => 'Món chính: ' . $mon['monChinh']['ten'] . ' · Tráng miệng: ' . $mon['monTrangMieng']['ten'],
+      'monAn' => 'Món chính: ' . $mon['monChinh']['ten'] . ' · Tráng miệng/khai vị: ' . $mon['monTrangMieng']['ten'],
       'thietBi' => $s($in['thietBi'] ?? '', 800),
       'camKet' => array_values(array_intersect(['quy-che', 'nguyen-lieu', 'hinh-anh'], (array)($in['camKet'] ?? []))),
     ];

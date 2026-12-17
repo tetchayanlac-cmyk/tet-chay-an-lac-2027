@@ -90,7 +90,7 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
 
 <main class="wrap">
   <section class="card intro">
-    <p>Cuộc thi Bếp Chay An Lạc VEGAN CHEF 2026 tôn vinh kỹ thuật nghề bếp, sự sáng tạo và bản sắc ẩm thực chay, kết nối đầu bếp chuyên nghiệp, người yêu nấu ăn và các gia đình. Mỗi đội thực hiện <b>02 món: 01 món chính và 01 món tráng miệng</b>, chế biến trực tiếp tại Công viên Hòa Bình, Hà Nội. Tổng tiền thưởng <b>9.000.000đ</b> cùng cúp, giấy chứng nhận và quà tặng.</p>
+    <p>Cuộc thi Bếp Chay An Lạc VEGAN CHEF 2026 tôn vinh kỹ thuật nghề bếp, sự sáng tạo và bản sắc ẩm thực chay, kết nối đầu bếp chuyên nghiệp, người yêu nấu ăn và các gia đình. Mỗi đội thực hiện <b>02 món: 01 món chính và 01 món tráng miệng hoặc khai vị</b>, chế biến trực tiếp tại Công viên Hòa Bình, Hà Nội. Tổng tiền thưởng <b>9.000.000đ</b> cùng cúp, giấy chứng nhận và quà tặng.</p>
     <div class="rule" id="qcBox" hidden><b>📄 Vui lòng đọc kỹ Quy chế cuộc thi trước khi đăng ký.</b>
       <a class="view qc-link" id="qcXem" href="#" target="_blank" rel="noopener">Xem Quy chế</a>
       <a class="dl" id="qcTai" href="#" download>⬇️ Tải Quy chế</a></div>
@@ -201,7 +201,7 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
   form.doiTruong.addEventListener("input", function () { $('[data-k="ten"]', members).value = form.doiTruong.value; });
 
   // ----- Món thi -----
-  [["chinh", "Món chính"], ["trangMieng", "Món tráng miệng"]].forEach(function (d) {
+  [["chinh", "Món chính"], ["trangMieng", "Món tráng miệng hoặc khai vị"]].forEach(function (d) {
     dishes.insertAdjacentHTML("beforeend", '<div class="dish" data-mon="' + d[0] + '"><div class="dish-head">' + d[1] + '</div>' +
       '<label class="f">Tên món <span class="req">*</span><input type="text" data-k="ten" maxlength="150"></label>' +
       '<label class="f">Thành phần chính <span class="req">*</span><textarea data-k="thanhPhan" maxlength="800" style="min-height:70px" placeholder="Các nguyên liệu thực vật chính của món"></textarea></label>' +
@@ -264,7 +264,7 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
       if (!m.vaiTro) lack.push("vai trò");
       if (lack.length) miss.push(lack.join(", ") + " của thành viên " + (i + 1));
     });
-    [["chinh", "món chính"], ["trangMieng", "món tráng miệng"]].forEach(function (d) {
+    [["chinh", "món chính"], ["trangMieng", "món tráng miệng hoặc khai vị"]].forEach(function (d) {
       var m = mon[d[0]], lack = [];
       if (!m.ten) lack.push("tên"); if (!m.thanhPhan) lack.push("thành phần chính"); if (!m.yTuong) lack.push("ý tưởng");
       if (lack.length) miss.push(lack.join(", ") + " " + d[1]);
