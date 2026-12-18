@@ -990,7 +990,7 @@
     parts.push(['check-in', 'Check-in nhận quà', 'Trang checkin.html: đóng/mở, thể lệ, giờ quay số',
       '<p class="hint">Khách quét QR mở <a href="checkin.html" target="_blank" rel="noopener">checkin.html</a>. Danh sách và quay số ở mục <b>Check-in &amp; quay số</b>.</p><div class="grid">' +
       fld('Mở nhận check-in', 'checkIn.mo', { type: 'bool' }) + fld('Giờ quay số', 'checkIn.gioQuay', { ph: 'Để trống = 20h hàng ngày (hiện trên vé số: “Theo dõi quay số… tại Fanpage vào …”)' }) + '</div>' +
-      fld('Dòng giới thiệu dưới tiêu đề', 'checkIn.moTa', { rows: 2, ph: 'Quay số trúng thưởng mỗi ngày tại khu check-in, 24 – 27/12/2026' }) +
+      fld('Dòng giới thiệu dưới tiêu đề', 'checkIn.moTa', { rows: 2, ph: 'Quay số may mắn trực tiếp trên Fanpage Tết Chay An Lạc lúc 20h mỗi ngày, 24 – 27/12/2026' }) +
       fld('Thể lệ', 'checkIn.theLe', { type: 'lines', rows: 6 })]);
     parts.push(['lien-he', 'Liên hệ, đăng ký, thông báo', 'Hotline, email, fanpage; đóng/mở form; thông báo đầu trang',
       '<div class="grid">' +

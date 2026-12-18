@@ -746,12 +746,12 @@
     },
     "checkIn": {
         "mo": true,
-        "moTa": "Quay số trúng thưởng mỗi ngày tại khu check-in, 24 – 27/12/2026",
+        "moTa": "Quay số may mắn trực tiếp trên Fanpage Tết Chay An Lạc lúc 20h mỗi ngày, 24 – 27/12/2026",
         "gioQuay": "",
         "theLe": [
             "Điền họ tên, số điện thoại để nhận mã số may mắn.",
             "Mỗi số điện thoại nhận 1 mã số mỗi ngày.",
-            "Quay số trúng thưởng mỗi ngày tại khu check-in."
+            "Quay số may mắn trực tiếp trên Fanpage Tết Chay An Lạc lúc 20h mỗi ngày. Ban Tổ chức gọi điện thông báo cho người trúng thưởng."
         ]
     },
     "veganChef": {
