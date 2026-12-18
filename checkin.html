@@ -41,6 +41,11 @@ input:focus { outline: 2px solid rgba(107, 138, 6, .35); border-color: var(--pri
 .ticket .day { color: var(--muted); }
 .ticket ul a { color: var(--primary-dark); font-weight: 700; }
 .ticket ul { text-align: left; color: var(--muted); font-size: 14px; padding-left: 20px; margin: 12px 0 0; }
+.notes { background: #fff7ea; border: 1px solid #f3d3a8; }
+.notes h2 { margin: 0 0 8px; font-size: 18px; color: var(--accent-dark); }
+.notes ul { margin: 0; padding-left: 20px; font-size: 15px; }
+.notes li { margin-bottom: 4px; }
+.notes a { color: var(--primary-dark); font-weight: 700; }
 .rules h2 { margin: 0 0 8px; font-size: 18px; }
 .rules ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 15px; }
 .closed { text-align: center; }
@@ -71,7 +76,7 @@ input:focus { outline: 2px solid rgba(107, 138, 6, .35); border-color: var(--pri
     <div class="day" id="tDay"></div>
     <ul>
       <li><b>Chụp ảnh màn hình</b> trang này để giữ số.</li>
-      <li id="tDraw">Theo dõi quay số may mắn trực tiếp tại <a id="tFanpage" href="https://www.facebook.com/tetchayanlac" target="_blank" rel="noopener">Fanpage của Tết Chay An Lạc</a> vào <b id="tGio">20h hàng ngày</b>.</li>
+      <li id="tDraw">Theo dõi quay số may mắn trực tiếp tại <a class="fp" id="tFanpage" href="https://www.facebook.com/tetchayanlac" target="_blank" rel="noopener">Fanpage của Tết Chay An Lạc</a> vào <b class="gio" id="tGio">20h hàng ngày</b>.</li>
       <li>Khi khách hàng trúng thưởng, Ban Tổ chức sẽ gọi điện trực tiếp để thông báo (nếu sau 3 cuộc gọi mà người may mắn không nhấc máy hoặc không liên lạc được thì BTC sẽ tiếp tục chuyển sang số may mắn tiếp theo).</li>
     </ul>
   </section>
@@ -85,6 +90,15 @@ input:focus { outline: 2px solid rgba(107, 138, 6, .35); border-color: var(--pri
       <p class="err" id="err" role="alert"></p>
       <button class="btn btn-main" type="submit" id="submitBtn">🎁 Lấy mã số may mắn</button>
     </form>
+  </section>
+
+  <section class="card notes" id="notes">
+    <h2>📌 Lưu ý</h2>
+    <ul>
+      <li><b>Chụp ảnh màn hình</b> trang này để giữ số.</li>
+      <li>Theo dõi quay số may mắn trực tiếp tại <a class="fp" href="https://www.facebook.com/tetchayanlac" target="_blank" rel="noopener">Fanpage của Tết Chay An Lạc</a> vào <b class="gio">20h hàng ngày</b>.</li>
+      <li>Khi khách hàng trúng thưởng, Ban Tổ chức sẽ gọi điện trực tiếp để thông báo (nếu sau 3 cuộc gọi mà người may mắn không nhấc máy hoặc không liên lạc được thì BTC sẽ tiếp tục chuyển sang số may mắn tiếp theo).</li>
+    </ul>
   </section>
 
   <section class="card rules">
@@ -114,7 +128,7 @@ input:focus { outline: 2px solid rgba(107, 138, 6, .35); border-color: var(--pri
 
   function showTicket(t) {
     $("tNum").textContent = pad(t.so); $("tName").textContent = t.ten; $("tDay").textContent = fmtDay(t.ngay);
-    $("ticket").hidden = false; $("flow").hidden = true;
+    $("ticket").hidden = false; $("flow").hidden = true; $("notes").hidden = true;
   }
   // Số đã nhận hôm nay trên máy này
   var t = saved();
@@ -145,8 +159,8 @@ input:focus { outline: 2px solid rgba(107, 138, 6, .35); border-color: var(--pri
     if (ci.mo === false) { $("closed").hidden = false; $("flow").hidden = true; }
     if (lh.hotline) { $("hotline").textContent = lh.hotline; $("hotline").href = "tel:" + String(lh.hotline).replace(/[^0-9+]/g, ""); }
     if (ci.moTa) $("heroText").textContent = ci.moTa;
-    if (ci.gioQuay) $("tGio").textContent = ci.gioQuay;
-    if (lh.fanpage && /^https:\/\/(www\.)?facebook\.com\//.test(lh.fanpage)) $("tFanpage").href = lh.fanpage;
+    document.querySelectorAll(".gio").forEach(function (el) { if (ci.gioQuay) el.textContent = ci.gioQuay; });
+    document.querySelectorAll(".fp").forEach(function (el) { if (lh.fanpage && /^https:\/\/(www\.)?facebook\.com\//.test(lh.fanpage)) el.href = lh.fanpage; });
     if (Array.isArray(ci.theLe) && ci.theLe.length) {
       $("rules").innerHTML = "";
       ci.theLe.forEach(function (x) { var li = document.createElement("li"); li.textContent = x; $("rules").appendChild(li); });
