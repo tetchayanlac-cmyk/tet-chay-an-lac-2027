@@ -35,6 +35,7 @@
       <button data-view="dang-ky">Đăng ký <span class="badge" id="badge-new" hidden></span></button>
       <button data-view="don-vi">Đơn vị tham gia</button>
       <button data-view="tin-tuc">Tin tức &amp; thông báo</button>
+      <button data-view="banner">Banner trang chủ</button>
       <button data-view="noi-dung">Nội dung website</button>
       <button data-view="vegan-chef">Thi Vegan Chef <span class="badge" id="badge-vc" hidden></span></button>
       <button data-view="checkin">Check-in &amp; quay số</button>
@@ -132,6 +133,15 @@
       </header>
       <p class="hint">Thông báo khẩn (dải chữ trên đầu website) nằm trong mục <b>Nội dung website → Thông báo</b>.</p>
       <div id="news-list" class="news-list"></div>
+    </section>
+
+    <!-- BANNER TRANG CHỦ -->
+    <section class="view" id="view-banner" hidden>
+      <header class="view-head">
+        <h2>Banner trang chủ</h2>
+        <div class="actions"><button class="btn btn-primary" data-save="content">Lưu &amp; xuất bản</button></div>
+      </header>
+      <div id="banner-form" class="content-form"></div>
     </section>
 
     <!-- NỘI DUNG -->
@@ -288,6 +298,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="admin.js?v=20261218b"></script>
+<script src="admin.js?v=20261219a"></script>
 </body>
 </html>

@@ -164,7 +164,7 @@
     }).catch(function (err) { $('#login-msg').textContent = err.message; });
   });
   function can(p) { return !!(S.me && S.me.perms && S.me.perms.indexOf(p) >= 0); }
-  var VIEW_PERM = { 'tong-quan': 'dang-ky', 'dang-ky': 'dang-ky', 'don-vi': 'don-vi', 'tin-tuc': 'tin-tuc', 'noi-dung': 'noi-dung', 'checkin': 'checkin', 'vegan-chef': 'dang-ky', 'tai-khoan': 'tai-khoan' };
+  var VIEW_PERM = { 'tong-quan': 'dang-ky', 'dang-ky': 'dang-ky', 'don-vi': 'don-vi', 'tin-tuc': 'tin-tuc', 'noi-dung': 'noi-dung', 'banner': 'noi-dung', 'checkin': 'checkin', 'vegan-chef': 'dang-ky', 'tai-khoan': 'tai-khoan' };
   function applyPerms() {
     var first = null;
     $$('#side-nav button[data-view]').forEach(function (b) {
@@ -886,9 +886,33 @@
   function headFields(base) {
     return '<div class="grid">' + fld('Tiêu đề mục', base + '.tieuDe') + '</div>' + fld('Đoạn mô tả dưới tiêu đề', base + '.moTa', { rows: 3 });
   }
+  var BANNER_GOC = { anh: 'data/hinh/banner-trang-chu-2026-v2.webp', anhNho: 'data/hinh/banner-trang-chu-2026-v2-sm.webp' };
+  function renderBanner() {
+    var b = S.content.hero.banner;
+    $('#banner-form').innerHTML = '<div class="panel">' +
+      fld('Hiện banner ở đầu trang chủ', 'hero.banner.hien', { type: 'bool' }) +
+      fld('Ảnh banner (máy tính)', 'hero.banner.anh', { type: 'image' }) +
+      '<p class="hint">Ảnh ngang, nên 2000 × 760 px. Ảnh hiện đủ cả khung, không bị cắt. Nhận JPG, PNG, WebP.</p>' +
+      fld('Ảnh banner cho điện thoại (không bắt buộc)', 'hero.banner.anhNho', { type: 'image' }) +
+      '<p class="hint">Nên 1100 × 453 px, chữ to hơn. Để trống thì điện thoại dùng ảnh máy tính. Khi đổi ảnh máy tính, ảnh điện thoại cũ tự bỏ để không hiện hai banner khác nhau.</p>' +
+      fld('Mô tả ảnh (cho Google và người khiếm thị)', 'hero.banner.moTa', { rows: 2 }) +
+      '<p>' + (b.anhNho ? '<button type="button" class="btn btn-sm" data-banner="bo-nho">Bỏ ảnh điện thoại</button> ' : '') +
+      (b.anh !== BANNER_GOC.anh || b.anhNho !== BANNER_GOC.anhNho ? '<button type="button" class="btn btn-sm" data-banner="goc">Dùng lại banner gốc</button>' : '') + '</p>' +
+      '<p class="hint">Đổi xong nhớ bấm “Lưu &amp; xuất bản”.</p></div>';
+  }
+  $('#banner-form').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-banner]'); if (!b) return;
+    var bn = S.content.hero.banner;
+    if (b.dataset.banner === 'goc') { bn.anh = BANNER_GOC.anh; bn.anhNho = BANNER_GOC.anhNho; }
+    else bn.anhNho = '';
+    setDirty('content', true); renderBanner();
+  });
   function ensureContent() {
     var c = S.content;
     ['hero', 'gioiThieu', 'toChuc', 'tongQuan', 'banDo', 'soDo', 'hoatDong', 'tieuChi', 'cacKy', 'doiTac', 'checkIn', 'veganChef'].forEach(function (k) { if (!c[k] || typeof c[k] !== 'object') c[k] = {}; });
+    if (!c.hero.banner || typeof c.hero.banner !== 'object') c.hero.banner = {};
+    if (c.hero.banner.hien === undefined) c.hero.banner.hien = true;
+    if (!c.hero.banner.anh) { c.hero.banner.anh = BANNER_GOC.anh; c.hero.banner.anhNho = BANNER_GOC.anhNho; }
     if (!Array.isArray(c.doiTac.nhom)) c.doiTac.nhom = [];
     if (c.veganChef.hien === undefined) c.veganChef.hien = true;
     if (!c.veganChef.quyChe || typeof c.veganChef.quyChe !== 'object') c.veganChef.quyChe = { hien: false, file: '' };
@@ -1008,6 +1032,7 @@
       fld('Nội dung thông báo', 'thongBao.noiDung', { rows: 2 })]);
     h = parts.map(function (p) { return panel(p[1], p[2], p[3], openSet[p[0]]).replace('<details ', '<details data-key="' + p[0] + '" '); }).join('');
     $('#content-form').innerHTML = h;
+    renderBanner();
   }
   // Tải ảnh (ví dụ ảnh sơ đồ) lên máy chủ ngay khi chọn file
   // Tải tài liệu (Quy chế…) lên máy chủ ngay khi chọn file
@@ -1026,27 +1051,32 @@
       toast('Đã tải file Quy chế lên. Tích “Hiện quy chế trên website” (nếu muốn hiện) rồi bấm “Lưu & xuất bản”.');
     }).catch(function (err) { toast('Chưa tải được file: ' + err.message, true); });
   });
-  $('#content-form').addEventListener('change', function (e) {
+  function onUploadImg(e) {
     var el = e.target, path = el.dataset.upload;
     if (!path || !el.files || !el.files[0]) return;
     var file = el.files[0]; el.value = '';
-    var name = slug(path.split('.')[0]) + '-' + Date.now().toString(36) + '.webp';
+    var name = (path.indexOf('hero.banner') === 0 ? 'banner' : slug(path.split('.')[0])) + '-' + Date.now().toString(36) + '.webp';
     toast('Đang tải ảnh lên…');
     toWebp(file, /logo/i.test(path) ? 900 : 2600).then(function (blob) {
       return api('upload', { method: 'POST', query: { folder: 'images', name: name }, type: 'image/webp', body: blob });
     }).then(function () {
       setPath(S.content, path, 'data/hinh/' + name);
+      if (path === 'hero.banner.anh') S.content.hero.banner.anhNho = '';
       setDirty('content', true); renderContent();
       toast('Đã tải ảnh lên. Bấm “Lưu & xuất bản” để áp dụng trên website.');
     }).catch(function (err) { toast('Chưa tải được ảnh: ' + err.message, true); });
-  });
-  $('#content-form').addEventListener('input', function (e) {
+  }
+  function onFieldInput(e) {
     var el = e.target, p = el.dataset.path; if (!p) return;
     var v = el.dataset.type === 'bool' ? el.checked
       : el.dataset.type === 'lines' ? el.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean)
       : el.value;
     setPath(S.content, p, v);
     setDirty('content', true);
+  }
+  ['#content-form', '#banner-form'].forEach(function (f) {
+    $(f).addEventListener('change', onUploadImg);
+    $(f).addEventListener('input', onFieldInput);
   });
   $('#content-form').addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
@@ -1084,8 +1114,8 @@
     }));
   }
   function save(part) {
-    var btn = $('[data-save="' + part + '"]');
-    btn.disabled = true; var label = btn.textContent; btn.textContent = 'Đang lưu…';
+    var btns = $$('[data-save="' + part + '"]'), label = btns[0].textContent;
+    btns.forEach(function (b) { b.disabled = true; b.textContent = 'Đang lưu…'; });
     var job;
     if (part === 'units') {
       job = uploadPending('units', 'logos', 'logos', S.units, 'logo', '').then(function () {
@@ -1103,7 +1133,7 @@
       setDirty(part, false); toast('Đã lưu và xuất bản lên website.');
       if (part === 'units') renderUnits(); if (part === 'news') renderNews();
     }).catch(function (err) { toast('Chưa lưu được: ' + err.message, true); })
-      .then(function () { btn.disabled = false; btn.textContent = label; });
+      .then(function () { btns.forEach(function (b) { b.disabled = false; b.textContent = label; }); });
   }
   $$('[data-save]').forEach(function (b) { b.addEventListener('click', function () { save(b.dataset.save); }); });
 

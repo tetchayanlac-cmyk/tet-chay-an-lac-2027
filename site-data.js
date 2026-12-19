@@ -159,6 +159,12 @@
       setText('#hero-time', h.thoiGian);
       setText('#hero-place', h.diaDiem);
       fill('#hero-stats', h.thongKe, function (s) { return '<div><b>' + esc(s.so) + '</b><span>' + esc(s.nhan) + '</span></div>'; });
+      var bn = $('#hero-banner');
+      if (bn && h.banner && typeof h.banner === 'object') {
+        bn.hidden = h.banner.hien === false;
+        bn.closest('.hero').classList.toggle('hero-has-banner', !bn.hidden);
+        if (h.banner.moTa) bn.querySelector('img').alt = h.banner.moTa;
+      }
       if (window.setFestivalDates && h.batDau) window.setFestivalDates(h.batDau, h.ketThuc);
     }
 

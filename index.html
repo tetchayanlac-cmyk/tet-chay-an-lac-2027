@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20261211a">
-  <link rel="stylesheet" href="modules.css?v=20261217a">
+  <link rel="stylesheet" href="modules.css?v=20261219a">
 </head>
 <body>
 
@@ -52,9 +52,10 @@
 
 <!-- HERO -->
 <section class="hero hero-has-banner">
-  <picture class="hero-banner">
-    <source media="(max-width: 700px)" srcset="data/hinh/banner-trang-chu-2026-sm.webp" width="1100" height="453">
-    <img src="data/hinh/banner-trang-chu-2026.webp" width="2000" height="760" fetchpriority="high" alt="Tết Chay An Lạc – Hòa Bình Xanh, Hội chợ Triển lãm Sản phẩm Chay, Xanh và Phát triển Bền vững. Từ 24/12/2026 đến hết 27/12/2026 tại Công viên Hòa Bình, Hà Nội. Đơn vị tổ chức: VnVegfest, Thiên Trà Đạo. Hoạt động thể thao cộng đồng: Vegan Run. Nhà tài trợ Lạc Lạc: Thuần Chay. Đồng hành chiến lược: Trầm Tuệ, Thái Hà Books, CLB Ăn chay Hà Nội, Liên minh Ngành Chay">
+  <!-- Ảnh đổi được trong Quản trị → Banner trang chủ; api.php?action=banner chuyển tới ảnh đang dùng -->
+  <picture class="hero-banner" id="hero-banner">
+    <source media="(max-width: 700px)" srcset="api.php?action=banner&amp;nho=1">
+    <img src="api.php?action=banner" width="2000" height="760" fetchpriority="high" onerror="this.onerror=null;this.parentNode.querySelectorAll('source').forEach(function(s){s.remove()});this.src='data/hinh/banner-trang-chu-2026-v2.webp'" alt="Tết Chay An Lạc – Hòa Bình Xanh, Hội chợ Triển lãm Sản phẩm Chay, Xanh và Phát triển Bền vững. Từ 24/12/2026 đến hết 27/12/2026 tại Công viên Hòa Bình, Hà Nội. Đơn vị tổ chức: VnVegfest, Thiên Trà Đạo. Hoạt động thể thao cộng đồng: Vegan Run. Đồng hành chiến lược: Trầm Tuệ, Thái Hà Books, CLB Ăn chay Hà Nội, Liên minh Ngành Chay.">
   </picture>
   <div class="hero-bg" aria-hidden="true">
     <span class="blossom b1"></span><span class="blossom b2"></span><span class="blossom b3"></span>
@@ -605,6 +606,6 @@
 </footer>
 
 <script src="script.js?v=20261211a"></script>
-<script src="site-data.js?v=20261212b"></script>
+<script src="site-data.js?v=20261219a"></script>
 </body>
 </html>

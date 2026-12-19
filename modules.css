@@ -373,6 +373,7 @@ a.partner:hover { transform: translateY(-3px); border-color: var(--primary); }
 /* Banner đầu trang chủ */
 .hero-has-banner { padding-top: 0; }
 .hero-banner { display: block; position: relative; z-index: 1; }
+.hero-banner[hidden] { display: none; }
 .hero-banner img { display: block; width: 100%; height: auto; }
 .hero-has-banner .hero-inner { padding-top: 28px; }
 .hero-has-banner .hero-meta { margin: 14px 0 20px; }

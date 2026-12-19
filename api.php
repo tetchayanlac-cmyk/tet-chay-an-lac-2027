@@ -223,6 +223,22 @@ if (!is_file(PRIV . '/.htaccess')) {
 $action = (string)($_GET['action'] ?? '');
 
 switch ($action) {
+  // ---------- Công khai: ảnh banner trang chủ (đổi trong Quản trị → Banner trang chủ) ----------
+  case 'banner':
+    $c = json_decode((string)@file_get_contents(DATA . '/content.json'), true);
+    $b = is_array($c['hero']['banner'] ?? null) ? $c['hero']['banner'] : [];
+    $nho = !empty($_GET['nho']);
+    $ds = [$b['anh'] ?? '', 'data/hinh/banner-trang-chu-2026-v2' . ($nho && empty($b['anh']) ? '-sm' : '') . '.webp'];
+    if ($nho) array_unshift($ds, $b['anhNho'] ?? '');
+    foreach ($ds as $f) {
+      if (is_string($f) && preg_match('#^data/hinh/[a-z0-9][a-z0-9-]{0,80}\.(webp|png|jpg)$#D', $f) && is_file(__DIR__ . '/' . $f)) {
+        header_remove('Content-Type');
+        header('Location: ' . $f, true, 302);
+        exit;
+      }
+    }
+    out(404, ['error' => 'Chưa có ảnh banner']);
+
   // ---------- Công khai: gửi đăng ký ----------
   case 'register':
     requireMethod('POST');
