@@ -756,10 +756,10 @@
     },
     "veganChef": {
         "mo": true,
-        "hanDangKy": "trước 17:00 ngày 20/12/2026",
+        "hanDangKy": "trước 17:00 ngày 22/12/2026 (gia hạn cho Bảng Gia đình)",
         "ngayThi": "25/12/2026",
         "hien": true,
-        "hanCuoi": "2026-12-20 17:00",
+        "hanCuoi": "2026-12-22 17:00",
         "quyChe": {
             "hien": true,
             "file": "data/tai-lieu/quy-che-vegan-chef-2026-12-17-v3.pdf"
