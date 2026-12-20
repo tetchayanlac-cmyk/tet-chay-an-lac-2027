@@ -69,6 +69,13 @@
       $('#vc-qc-tai').href = qcFile; $('#vc-qc-tai').setAttribute('download', 'Quy-che-Vegan-Chef-2026.' + qcFile.split('.').pop());
       $('#vc-rule').hidden = false;
     }
+    // Đóng riêng từng bảng thi
+    [['chuyen-nghiep', vc.moChuyenNghiep], ['gia-dinh', vc.moGiaDinh]].forEach(function (b) {
+      var card = b[1] === false && document.querySelector('.vc-board[href$="bang=' + b[0] + '"]');
+      if (!card) return;
+      card.removeAttribute('href'); card.classList.add('dong');
+      card.querySelector('.btn').textContent = '🔒 Đã đóng đăng ký';
+    });
     if (vc.mo === false && $('#vc-boards')) { $('#vc-boards').hidden = true; $('#vc-closed').hidden = false; }
     if (vc.hien === false) { // Quản trị tắt "Hiện cuộc thi trên website": ẩn mọi chỗ nói về cuộc thi
       ['#vegan-chef', '#nau-an', '#vc-hint', 'a[href="#vegan-chef"]'].forEach(function (s) {

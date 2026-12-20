@@ -454,6 +454,9 @@ switch ($action) {
     if ($han !== '' && ($ts = strtotime($han)) && time() > $ts) out(403, ['error' => 'Đã hết hạn đăng ký cuộc thi (' . ($vcCfg['hanDangKy'] ?? $han) . ')']);
     $s = function ($v, int $n): string { return mb_substr(trim(is_scalar($v) ? (string)$v : ''), 0, $n); };
     $bang = ($in['bang'] ?? '') === 'chuyen-nghiep' ? 'chuyen-nghiep' : 'gia-dinh';
+    // Đóng riêng từng bảng (Quản trị → Cuộc thi Vegan Chef)
+    if (($vcCfg[$bang === 'chuyen-nghiep' ? 'moChuyenNghiep' : 'moGiaDinh'] ?? true) === false)
+      out(403, ['error' => 'Bảng Bếp Chay ' . ($bang === 'chuyen-nghiep' ? 'Chuyên nghiệp' : 'Gia đình') . ' đã đóng đăng ký']);
     $sdt = preg_replace('/[^0-9]/', '', (string)($in['dienThoai'] ?? ''));
     if (strpos($sdt, '84') === 0 && strlen($sdt) === 11) $sdt = '0' . substr($sdt, 2);
     $miss = [];

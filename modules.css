@@ -337,6 +337,8 @@ a.partner:hover { transform: translateY(-3px); border-color: var(--primary); }
 .vc-board h3 { margin: 0; color: #fff; font-size: 1.35rem; }
 .vc-board p { margin: 0 0 8px; color: #dcdac2; flex: 1; }
 .vc-board .btn { align-self: flex-start; }
+.vc-board.dong, .vc-board.dong:hover { opacity: .65; transform: none; cursor: default; border-style: dashed; }
+.vc-board.dong .btn { background: rgba(255,255,255,.18); color: #fff; box-shadow: none; pointer-events: none; }
 .vc-tag { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-light); font-weight: 700; }
 .vc-closed { text-align: center; margin-top: 24px; padding: 16px; border-radius: 12px; background: rgba(255,255,255,.08); color: var(--accent-light); font-weight: 600; }
 @media (max-width: 760px) { .vc-banners { grid-template-columns: 1fr; max-width: 560px; } }

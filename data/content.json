@@ -763,6 +763,8 @@
         "quyChe": {
             "hien": true,
             "file": "data/tai-lieu/quy-che-vegan-chef-2026-12-17-v3.pdf"
-        }
+        },
+        "moChuyenNghiep": false,
+        "moGiaDinh": true
     }
 }

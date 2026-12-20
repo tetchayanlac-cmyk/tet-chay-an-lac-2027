@@ -914,7 +914,7 @@
     if (c.hero.banner.hien === undefined) c.hero.banner.hien = true;
     if (!c.hero.banner.anh) { c.hero.banner.anh = BANNER_GOC.anh; c.hero.banner.anhNho = BANNER_GOC.anhNho; }
     if (!Array.isArray(c.doiTac.nhom)) c.doiTac.nhom = [];
-    if (c.veganChef.hien === undefined) c.veganChef.hien = true;
+    ['hien', 'moChuyenNghiep', 'moGiaDinh'].forEach(function (k) { if (c.veganChef[k] === undefined) c.veganChef[k] = true; });
     if (!c.veganChef.quyChe || typeof c.veganChef.quyChe !== 'object') c.veganChef.quyChe = { hien: false, file: '' };
     if (!c.taiTro || typeof c.taiTro !== 'object') c.taiTro = {};
     if (c.taiTro.hien === undefined) c.taiTro.hien = true;
@@ -1003,7 +1003,8 @@
       '<p class="hint">Phiếu đăng ký: <a href="vegan-chef.html" target="_blank" rel="noopener">vegan-chef.html</a>. Danh sách đội ở mục <b>Thi Vegan Chef</b>.</p>' +
       '<p class="hint"><b>Hiện cuộc thi trên website</b>: bỏ tích rồi bấm Lưu thì ẩn toàn bộ cuộc thi (khu Vegan Chef cuối trang chủ, mục trên menu, ô giới thiệu ở phần Hoạt động, lựa chọn trong ô đăng ký) và trang đăng ký thi không nhận phiếu. Tích lại rồi Lưu là hiện lại như cũ. Danh sách đội đã đăng ký vẫn giữ nguyên.</p><div class="grid">' +
       fld('Hiện cuộc thi trên website', 'veganChef.hien', { type: 'bool' }) +
-      fld('Mở nhận đăng ký', 'veganChef.mo', { type: 'bool' }) + fld('Thời hạn đăng ký (chữ hiện trên web)', 'veganChef.hanDangKy', { ph: 'trước 17:00 ngày 20/12/2026' }) +
+      fld('Mở nhận đăng ký (cả cuộc thi)', 'veganChef.mo', { type: 'bool' }) +
+      fld('Mở bảng Chuyên nghiệp', 'veganChef.moChuyenNghiep', { type: 'bool' }) + fld('Mở bảng Gia đình', 'veganChef.moGiaDinh', { type: 'bool' }) + fld('Thời hạn đăng ký (chữ hiện trên web)', 'veganChef.hanDangKy', { ph: 'trước 17:00 ngày 20/12/2026' }) +
       fld('Tự đóng đăng ký lúc', 'veganChef.hanCuoi', { ph: '2026-12-20 17:00 (để trống nếu không tự đóng)' }) +
       fld('Ngày thi', 'veganChef.ngayThi', { ph: '25/12/2026' }) + '</div>' +
       '<h4>Quy chế cuộc thi</h4><p class="hint">Tải file Quy chế (PDF hoặc Word) lên, tích <b>Hiện quy chế trên website</b> rồi bấm Lưu: website hiện nút xem/tải Quy chế ở khu Vegan Chef trang chủ và trang đăng ký thi. Bỏ tích rồi Lưu là ẩn hết các nút đó (file vẫn giữ trên máy chủ). Nên dùng PDF để người xem mở được ngay trên điện thoại.</p>' +

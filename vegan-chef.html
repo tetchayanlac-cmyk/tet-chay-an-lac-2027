@@ -45,6 +45,9 @@ a { color: var(--primary-dark); }
 .board small { color: var(--muted); font-size: 14px; line-height: 1.45; display: block; margin-top: 4px; }
 .board .when { color: var(--accent-dark); font-weight: 600; }
 .board:has(input:checked) { border-color: var(--primary); background: #f5f9e8; }
+.board.dong { cursor: not-allowed; background: #f3f2ec; border-style: dashed; }
+.board.dong > b, .board.dong > small { opacity: .55; }
+.board .da-dong { display: inline-block; margin-top: 8px; padding: 3px 12px; border-radius: 99px; background: #b3261e; color: #fff; font-size: 14px; font-weight: 700; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 .full { grid-column: 1 / -1; }
 label.f { display: block; margin-bottom: 14px; font-weight: 600; font-size: 15px; }
@@ -123,7 +126,7 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
         <small>Gia đình, nhóm bạn, câu lạc bộ hoặc nhóm yêu thích ẩm thực chay không hoạt động chuyên nghiệp trong nghề bếp.</small>
         <small class="when">Thi chiều 25/12 · 14:00 – 17:00 · chế biến 90 phút</small></label>
     </div>
-    <p class="note" style="margin:10px 0 0">Đội có thành viên đang làm nghề bếp chuyên nghiệp đăng ký Bảng Chuyên nghiệp. Trường hợp chưa rõ, Ban Tổ chức quyết định xếp bảng khi duyệt hồ sơ.</p>
+    <p class="note" style="margin:10px 0 0">Đội có thành viên đang làm nghề bếp chuyên nghiệp thuộc Bảng Chuyên nghiệp<span id="cnDong" hidden> (bảng này đã đóng đăng ký)</span>. Trường hợp chưa rõ, Ban Tổ chức quyết định xếp bảng khi duyệt hồ sơ.</p>
 
     <h3 class="sec">2. Thông tin đội thi</h3>
     <div class="grid">
@@ -296,6 +299,18 @@ h3.sec { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; colo
       $("#closed h2").textContent = "Cuộc thi hiện chưa mở đăng ký";
       $("#closed p").firstChild.textContent = "Thông tin cuộc thi sẽ được Ban Tổ chức công bố sau. Cần hỗ trợ, vui lòng liên hệ hotline ";
     } else if (vc.mo === false || hetHan(vc.hanCuoi)) { form.hidden = true; $("#closed").hidden = false; }
+    // Đóng riêng từng bảng thi
+    var dong = { "chuyen-nghiep": vc.moChuyenNghiep === false, "gia-dinh": vc.moGiaDinh === false };
+    form.querySelectorAll('input[name="bang"]').forEach(function (r) {
+      if (!dong[r.value]) return;
+      r.disabled = true; r.checked = false;
+      r.parentNode.classList.add("dong");
+      r.parentNode.insertAdjacentHTML("beforeend", '<span class="da-dong">🔒 Đã đóng đăng ký</span>');
+    });
+    $("#cnDong").hidden = !dong["chuyen-nghiep"];
+    if (dong["chuyen-nghiep"] && dong["gia-dinh"]) { form.hidden = true; $("#closed").hidden = false; }
+    else if (!bang()) { form.querySelector('input[name="bang"]:not(:disabled)').checked = true; }
+    syncBoard();
     if (vc.hanDangKy) $("#hanDK").textContent = vc.hanDangKy;
     if (vc.ngayThi) $("#ngayThi").textContent = vc.ngayThi;
     // Quy chế: chỉ hiện khi quản trị bật và đã tải file lên
